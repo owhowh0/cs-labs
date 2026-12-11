@@ -1,0 +1,271 @@
+\documentclass{labreport}
+\usepackage{seqsplit}
+
+\lstdefinestyle{wolfram}{
+    language=Mathematica,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray}\itshape,
+    stringstyle=\color{red!70!black},
+    showstringspaces=false,
+    breaklines=true,
+    breakatwhitespace=false,
+    columns=flexible,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    backgroundcolor=\color{gray!10},
+    literate={ă}{{\v{a}}}1
+             {â}{{\^{a}}}1
+             {î}{{\^{i}}}1
+             {ș}{{\c{s}}}1
+             {ț}{{\c{t}}}1
+             {Ă}{{\v{A}}}1
+             {Â}{{\^{A}}}1
+             {Î}{{\^{I}}}1
+             {Ș}{{\c{S}}}1
+             {Ț}{{\c{T}}}1
+}
+
+\begin{document}
+
+% ---------------------------------------------------------
+% TITLE PAGE
+% ---------------------------------------------------------
+\labtitle{6}{Hash Functions and Digital Signatures}{Ilie Covali}{gr. FAF-243}{asist. univ. Zaica Maia}
+
+% ---------------------------------------------------------
+% 1. SHORT THEORY
+% ---------------------------------------------------------
+\section{Short Theory}
+
+\subsection{Cryptographic Hash Functions (\texttt{SHA-384}, \texttt{SHA-256})}
+A cryptographic hash function $H: \{0,1\}^* \to \{0,1\}^b$ maps an arbitrary-length message $m$ to a fixed-length $b$-bit digest. Security requires three properties:
+\begin{enumerate}
+    \item \textbf{Preimage resistance}: given $h$, finding any $m$ with $H(m)=h$ is infeasible ($\approx 2^b$ work).
+    \item \textbf{Second-preimage resistance}: given $m_1$, finding $m_2 \neq m_1$ with $H(m_2)=H(m_1)$ is infeasible ($\approx 2^b$ work).
+    \item \textbf{Collision resistance}: finding any pair $m_1 \neq m_2$ with $H(m_1)=H(m_2)$ is infeasible ($\approx 2^{b/2}$ work, birthday bound).
+\end{enumerate}
+Both \texttt{SHA-256} ($b=256$, 64-round Merkle--Damg\aa rd on 32-bit words) and \texttt{SHA-384} ($b=384$, truncated \texttt{SHA-512} on 64-bit words with distinct IV) belong to the SHA-2 family and exhibit the \textbf{avalanche effect}: flipping a single input bit changes roughly half of the digest bits. Digital signatures apply \emph{hash-then-sign}: $H(m)$ is converted from hexadecimal to a decimal integer $h < n$ (or $h < p$) so arbitrary-length messages are signed in one modular exponentiation and algebraic forgery on raw messages is prevented.
+
+\subsection{RSA Digital Signature}
+In RSA, each signer generates two distinct large primes $p, q$ and computes modulus $n = pq$ (at least 3072 bits) and Euler's totient $\varphi(n) = (p-1)(q-1)$. Choosing public exponent $e$ with $1 < e < \varphi(n)$ and $\gcd(e, \varphi(n)) = 1$ (standard $e = 65537$), the private exponent is $d \equiv e^{-1} \pmod{\varphi(n)}$.
+\begin{itemize}
+    \item \textbf{Signing (private key $d$):} $S = h^d \bmod n$.
+    \item \textbf{Verification (public key $(n,e)$):} compute $h' = H(m)$ and check $S^e \bmod n \stackrel{?}{=} h'$.
+\end{itemize}
+Correctness follows from $e d = 1 + t\,\varphi(n)$: by Euler's theorem (and CRT for all $h \bmod n$), $S^e \equiv h^{1 + t\,\varphi(n)} \equiv h \pmod{n}$. Security relies on the Integer Factorization Problem (IFP).
+
+\subsection{ElGamal Digital Signature}
+ElGamal operates over shared public domain parameters $(p, g)$, where $p$ is a large prime and $g$ is a generator of a large subgroup of $\mathbb{Z}_p^*$. The signer picks a random private key $x \in [2, p-2]$ and publishes $y = g^x \bmod p$ (protected by the Discrete Logarithm Problem, DLP).
+\begin{itemize}
+    \item \textbf{Signing:} pick a fresh secret nonce $k \in [2, p-2]$ with $\gcd(k, p-1) = 1$, compute $r = g^k \bmod p$ and $s = (h - x r)\,k^{-1} \bmod (p-1)$, retrying if $s = 0$. The signature is the pair $(r, s)$.
+    \item \textbf{Verification:} check $0 < r < p$ and $0 < s < p-1$, recompute $h' = H(m)$, and verify:
+    \[
+        g^{h'} \bmod p \stackrel{?}{=} (y^r \cdot r^s) \bmod p
+    \]
+\end{itemize}
+Since $k s \equiv h - x r \pmod{p-1}$, Fermat's Little Theorem ($g^{p-1} \equiv 1 \pmod p$) yields $y^r r^s \equiv g^{xr + ks} \equiv g^h \pmod p$. Reusing $k$ across two messages exposes $x$ immediately, so $k$ must be unique per signature.
+
+% ---------------------------------------------------------
+% 2. VARIANT ASSIGNMENT AND INPUT DATA
+% ---------------------------------------------------------
+\section{Variant Assignment and Input Data}
+For student order number $k = 9$ (group FAF-243), the hash algorithm index for both tasks is:
+\[
+    i = (k \bmod 24) + 1 = (9 \bmod 24) + 1 = 10
+\]
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Task} & \textbf{Algorithm} & \textbf{Hash ($i=10$)} & \textbf{Parameters} \\
+        \midrule
+        Task 2 & RSA Signature & \texttt{SHA-384} & $n \ge 3072$ bits, $e = 65537$ \\
+        Task 3 & ElGamal Signature & \texttt{SHA-256} & 2048-bit prime $p$, $g = 2$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Assigned parameters for $k=9$ (note: PDF page~2 labels Task~3's $(p, g)$ as ``sarcina~2'' by typo)}
+\end{table}
+
+The message $m$ is the 4732-character plaintext recovered in Laboratory Work No.~2 (Variant~9, stored in \texttt{message.txt}, beginning \textit{``Each new setting of Alberti's disk...''}). Its deterministic digests in hexadecimal and decimal integer form are:
+\begin{itemize}
+    \item \textbf{\texttt{SHA-384} (hex):} \texttt{\small\seqsplit{a63b473b100e997ce6f1a03f140fbbd254bb3af8422b48ac351b42cd0daf57e0c83be1fe7acc0c1e34f8adcd776bf487}}
+    \item \textbf{\texttt{SHA-384} (dec):} \texttt{\small\seqsplit{25585378068509229766878754599172822951259563190847701215753341113727645084378211610312084916638759904923655437284487}}
+    \item \textbf{\texttt{SHA-256} (hex):} \texttt{\small\seqsplit{c94df7187c243581a91c99f80be3e95dc696ef20f04fec02c3501757ac8d0a96}}
+    \item \textbf{\texttt{SHA-256} (dec):} \texttt{\small\seqsplit{91052635180684476626812980575093114114206001819351119238720162673635386788502}}
+\end{itemize}
+
+% ---------------------------------------------------------
+% 3. TASK 2: RSA DIGITAL SIGNATURE
+% ---------------------------------------------------------
+\section{Task 2: RSA Digital Signature (\texttt{SHA-384})}
+
+\subsection{Algorithm Steps}
+\begin{enumerate}
+    \item \textbf{Key Generation:} Sample two distinct random primes $p, q \in [2^{1536}, 2^{1537}]$ coprime to $e = 65537$ ($\gcd(e, p-1) = \gcd(e, q-1) = 1$). Compute $n = pq$ ($\ge 3073$ bits), $\varphi(n) = (p-1)(q-1)$, and $d = \texttt{PowerMod}[e, -1, \varphi(n)]$.
+    \item \textbf{Hashing:} Load \texttt{message.txt} into $m$ and compute \texttt{SHA-384} in both hex and decimal integer form $h$, confirming $0 \le h < n$.
+    \item \textbf{Signing \& Verification:} Sign via $S = \texttt{PowerMod}[h, d, n]$. Verify by recomputing $h_{\text{verify}}$ and checking $\texttt{PowerMod}[S, e, n] == h_{\text{verify}}$. A tampered message $m \mathbin{\Vert} \text{``.''}$ tests rejection.
+\end{enumerate}
+
+\subsection{Wolfram Implementation}
+\begin{lstlisting}[style=wolfram, caption={RSA key generation, SHA-384 hashing, signing, and verification}]
+(* 1. RSA Key Generation (n >= 3072 bits) *)
+e = 65537;
+p = RandomPrime[{2^1536, 2^1537}];
+While[GCD[e, p - 1] != 1, p = RandomPrime[{2^1536, 2^1537}]];
+
+q = RandomPrime[{2^1536, 2^1537}];
+While[q == p || GCD[e, q - 1] != 1, q = RandomPrime[{2^1536, 2^1537}]];
+
+n = p * q;
+phi = (p - 1) * (q - 1);
+d = PowerMod[e, -1, phi];
+
+nBits = Length[IntegerDigits[n, 2]];
+Print["p, q prime:     ", PrimeQ[p] && PrimeQ[q]];
+Print["p != q:         ", p != q];
+Print["n bit length:   ", nBits, " (>= 3072: ", nBits >= 3072, ")"];
+Print["1 < e < phi:    ", 1 < e < phi];
+Print["GCD(e, phi)==1: ", GCD[e, phi] == 1];
+Print["e*d mod phi==1: ", Mod[e * d, phi] == 1];
+
+(* 2. SHA-384 Hashing *)
+m = Import["message.txt", "Text"];
+hHex = Hash[m, "SHA384", "HexString"];
+h = Hash[m, "SHA384", "Integer"];
+Print["SHA-384 (hex):      ", hHex];
+Print["SHA-384 (decimal):  ", h];
+Print["Hex == Dec check:   ", FromDigits[hHex, 16] == h];
+Print["h bit length:       ", Length[IntegerDigits[h, 2]]];
+Print["0 <= h < n:         ", 0 <= h < n];
+
+(* 3. Signing and Verification *)
+S = PowerMod[h, d, n];
+Print["Signature S bits:   ", Length[IntegerDigits[S, 2]]];
+
+hVerify = Hash[m, "SHA384", "Integer"];
+hRecovered = PowerMod[S, e, n];
+Print["Valid signature:    ", hRecovered == hVerify];
+
+(* 4. Negative Test *)
+mTampered = m <> ".";
+hTampered = Hash[mTampered, "SHA384", "Integer"];
+Print["Tampered valid?:    ", hRecovered == hTampered];
+\end{lstlisting}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}ll@{\hspace{1.2cm}}ll@{}}
+        \toprule
+        \textbf{Check} & \textbf{Result} & \textbf{Check} & \textbf{Result} \\
+        \midrule
+        \texttt{PrimeQ[p] \&\& PrimeQ[q]} & \texttt{True} & \texttt{Hex == Dec check} & \texttt{True} \\
+        \texttt{n bit length >= 3072} & \texttt{True} (3073--3074) & \texttt{0 <= h < n} & \texttt{True} \\
+        \texttt{GCD(e, phi) == 1} & \texttt{True} & \texttt{Valid signature} & \texttt{True} \\
+        \texttt{e*d mod phi == 1} & \texttt{True} & \texttt{Tampered valid?} & \texttt{False} \\
+        \bottomrule
+    \end{tabular}
+    \caption{RSA verification summary}
+\end{table}
+
+% ---------------------------------------------------------
+% 4. TASK 3: ELGAMAL DIGITAL SIGNATURE
+% ---------------------------------------------------------
+\section{Task 3: ElGamal Digital Signature (\texttt{SHA-256})}
+
+\subsection{Algorithm Steps}
+\begin{enumerate}
+    \item \textbf{Key Generation:} Set the provided 2048-bit prime \texttt{pEG} and generator $g = 2$. Sample random private key $x \in [2, \texttt{pEG}-2]$ and compute public key $y = \texttt{PowerMod}[g, x, \texttt{pEG}]$.
+    \item \textbf{Hashing:} Load \texttt{message.txt} into $m$ and compute \texttt{SHA-256} as decimal integer $h_{256} < \texttt{pEG}$.
+    \item \textbf{Signing:} Choose fresh random nonce $k \in [2, \texttt{pEG}-2]$ with $\gcd(k, \texttt{pEG}-1) = 1$, then compute $r = \texttt{PowerMod}[g, k, \texttt{pEG}]$, $k^{-1} = \texttt{PowerMod}[k, -1, \texttt{pEG}-1]$, and $s = (h_{256} - x r)\,k^{-1} \bmod (\texttt{pEG}-1)$, retrying if $s = 0$.
+    \item \textbf{Verification:} Verify range bounds $0 < r < \texttt{pEG}$ and $0 < s < \texttt{pEG}-1$, then check:
+    \[
+        \texttt{PowerMod}[g, h_{\text{verify}}, \texttt{pEG}] == \texttt{Mod}\big[\texttt{PowerMod}[y, r, \texttt{pEG}] \cdot \texttt{PowerMod}[r, s, \texttt{pEG}],\, \texttt{pEG}\big]
+    \]
+\end{enumerate}
+
+\subsection{Wolfram Implementation}
+\begin{lstlisting}[style=wolfram, caption={ElGamal key generation, SHA-256 hashing, signing, and verification}]
+(* 1. Domain Parameters and Key Generation *)
+pEG = FromDigits[StringJoin[
+  "323170060713110073001535134778251633624880571334890751745884",
+  "34139269806834136210002792056362640164685458556357935330816928",
+  "82902308057347262527355474246124574102620252791657297286270630",
+  "03252634282131457669314142236542209411113486299916574782680342",
+  "30553086349050635557712219187890332729569696129743856241741236",
+  "23722519734640269185579776797682301462539793305801522685873076",
+  "11975324364674758554607150438968449403661304976978128542959586",
+  "59597567051283852132784468522925504568272879113720098931873959",
+  "14337417583782600027803497319855206060753323412260325468408812",
+  "0031105907484281003994966956119696956248629032338072839127039"
+]];
+g = 2;
+
+x = RandomInteger[{2, pEG - 2}];
+y = PowerMod[g, x, pEG];
+Print["pEG prime:      ", PrimeQ[pEG]];
+Print["pEG bit length: ", Length[IntegerDigits[pEG, 2]]];
+Print["1 < x < pEG-1:  ", 1 < x < pEG - 1];
+Print["0 < y < pEG:    ", 0 < y < pEG];
+
+(* 2. SHA-256 Hashing *)
+m = Import["message.txt", "Text"];
+h256Hex = Hash[m, "SHA256", "HexString"];
+h256 = Hash[m, "SHA256", "Integer"];
+Print["SHA-256 (hex):      ", h256Hex];
+Print["SHA-256 (decimal):  ", h256];
+Print["Hex == Dec check:   ", FromDigits[h256Hex, 16] == h256];
+Print["h256 bit length:    ", Length[IntegerDigits[h256, 2]]];
+Print["0 <= h256 < pEG:    ", 0 <= h256 < pEG];
+
+(* 3. Signing (fresh k with GCD(k, pEG - 1) == 1, s != 0) *)
+s = 0;
+While[s == 0,
+  k = RandomInteger[{2, pEG - 2}];
+  While[GCD[k, pEG - 1] != 1, k = RandomInteger[{2, pEG - 2}]];
+  r = PowerMod[g, k, pEG];
+  kInv = PowerMod[k, -1, pEG - 1];
+  s = Mod[(h256 - x * r) * kInv, pEG - 1];
+];
+Print["GCD(k, pEG-1) == 1: ", GCD[k, pEG - 1] == 1];
+Print["k*kInv mod(p-1)==1: ", Mod[k * kInv, pEG - 1] == 1];
+Print["0 < r < pEG:        ", 0 < r < pEG];
+Print["0 < s < pEG - 1:    ", 0 < s < pEG - 1];
+
+(* 4. Verification and Negative Test *)
+h256Verify = Hash[m, "SHA256", "Integer"];
+rangeOK = (0 < r < pEG) && (0 < s < pEG - 1);
+v1 = PowerMod[g, h256Verify, pEG];
+v2 = Mod[PowerMod[y, r, pEG] * PowerMod[r, s, pEG], pEG];
+Print["Valid signature:    ", rangeOK && (v1 == v2)];
+
+mTampered = m <> ".";
+h256Tampered = Hash[mTampered, "SHA256", "Integer"];
+v1Tampered = PowerMod[g, h256Tampered, pEG];
+Print["Tampered valid?:    ", rangeOK && (v1Tampered == v2)];
+\end{lstlisting}
+
+\begin{table}[H]
+    \centering\small
+    \begin{tabular}{@{}ll@{\hspace{0.5cm}}ll@{}}
+        \toprule
+        \textbf{Check} & \textbf{Result} & \textbf{Check} & \textbf{Result} \\
+        \midrule
+        \texttt{PrimeQ[pEG]} & \texttt{True} (2048 bits) & \texttt{k*kInv mod (p-1)==1} & \texttt{True} \\
+        \texttt{1 < x < pEG-1}, \texttt{0 < y < pEG} & \texttt{True} & \texttt{0 < r < pEG}, \texttt{0 < s < pEG-1} & \texttt{True} \\
+        \texttt{Hex == Dec check} & \texttt{True} & \texttt{Valid signature} & \texttt{True} \\
+        \texttt{GCD(k, pEG-1) == 1} & \texttt{True} & \texttt{Tampered valid?} & \texttt{False} \\
+        \bottomrule
+    \end{tabular}
+    \caption{ElGamal verification summary}
+\end{table}
+
+% ---------------------------------------------------------
+% 5. CONCLUSIONS
+% ---------------------------------------------------------
+\section{Conclusions}
+Both digital signature schemes were implemented and verified in Wolfram Cloud for message $m$ from Laboratory Work No.~2 using variant $k=9$ ($i=10$: \texttt{SHA-384} for RSA, \texttt{SHA-256} for ElGamal). RSA relies on the Integer Factorization Problem, produces deterministic $|n|$-bit signatures ($S = h^d \bmod n$), and verifies by recovering the digest ($S^e \bmod n = h$). ElGamal relies on the Discrete Logarithm Problem over shared $(p, g)$, produces probabilistic $2|p|$-bit signatures $(r, s)$ requiring a fresh per-message nonce $k$ coprime to $p-1$, and verifies via $g^h \equiv y^r r^s \pmod p$. In both implementations, the authentic message passed all mathematical and range checks (\texttt{True}), while appending a single character caused hash avalanche and signature rejection (\texttt{False}).
+
+\end{document}
