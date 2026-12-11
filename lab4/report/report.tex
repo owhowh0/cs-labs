@@ -1,0 +1,361 @@
+\documentclass{labreport}
+
+% UTF-8 support for Romanian diacritics in code listings
+\lstset{style=python,
+  literate={ă}{{\v{a}}}1
+           {â}{{\^{a}}}1
+           {î}{{\^{i}}}1
+           {ș}{{\c{s}}}1
+           {ț}{{\c{t}}}1
+           {Ă}{{\v{A}}}1
+           {Â}{{\^{A}}}1
+           {Î}{{\^{I}}}1
+           {Ș}{{\c{S}}}1
+           {Ț}{{\c{T}}}1
+}
+
+\begin{document}
+
+% ---------------------------------------------------------
+% 1. TITLE PAGE
+% ---------------------------------------------------------
+\labtitle{4}{Block Ciphers: Data Encryption Standard (DES) and S-Box Substitution Analysis}{Ilie Covali}{gr. FAF-243}{asist. univ. Zaica Maia}
+
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------
+% 2. SHORT THEORY
+% ---------------------------------------------------------
+\section{Short Theory}
+
+\subsection{Introduction to Block Ciphers and Feistel Architecture}
+A block cipher is a deterministic symmetric-key encryption primitive operating on fixed-size groups of bits, termed \textit{blocks}. Unlike stream ciphers, which transform individual symbols sequentially via a keystream, a block cipher applies a key-parameterized bijective mapping $E_K$ over the space of $n$-bit blocks:
+\begin{equation}
+E_K: \{0, 1\}^n \to \{0, 1\}^n
+\end{equation}
+To resist statistical and algebraic cryptanalysis, Claude Shannon established two core design principles for modern ciphers:
+\begin{enumerate}
+    \item \textbf{Confusion}: Obscuring the statistical dependency between the secret key and the ciphertext, typically implemented via non-linear substitution tables (S-boxes).
+    \item \textbf{Diffusion}: Spreading the influence of each plaintext bit and key bit across as many ciphertext bits as possible, achieved through linear bit permutations, expansions, and circular shifts.
+\end{enumerate}
+
+To construct an invertible block cipher without requiring the internal round transformation $f$ to be invertible, Horst Feistel introduced the \textbf{Feistel network}. An $n$-bit plaintext block is split into two equal $n/2$-bit halves $(L_0, R_0)$ and processed across $r$ iterative rounds ($i = 1, 2, \dots, r$):
+\begin{align}
+L_i &= R_{i-1} \\
+R_i &= L_{i-1} \oplus f(R_{i-1}, K_i)
+\end{align}
+where $K_i$ is the subkey for round $i$ and $\oplus$ denotes bitwise XOR. Decryption executes the exact inverse step without inverting $f$:
+\begin{align}
+R_{i-1} &= L_i \\
+L_{i-1} &= R_i \oplus f(L_i, K_i) = \big(L_{i-1} \oplus f(R_{i-1}, K_i)\big) \oplus f(R_{i-1}, K_i) = L_{i-1}
+\end{align}
+Thus, $f$ may perform non-linear, lossy compression while the global block mapping remains strictly bijective.
+
+\subsection{Global Architecture and Key Schedule of DES}
+The Data Encryption Standard (DES), standardized in FIPS PUB 46 / 46-3, is a 16-round Feistel cipher operating on 64-bit plaintext blocks with a 56-bit effective secret key. Following the big-endian 1-based bit numbering convention of FIPS 46 (where bit 1 is the most significant bit), enciphering proceeds through three global stages:
+\begin{enumerate}
+    \item \textbf{Initial Permutation ($IP$)}: A fixed, keyless 64-bit transposition reordering the plaintext bits before partitioning them into 32-bit registers $(L_0, R_0)$.
+    \item \textbf{16 Feistel Rounds}: Iterative evaluation of $(L_i, R_i)$ for $i = 1, \dots, 16$ using 48-bit round subkeys $K_i \in \{0, 1\}^{48}$.
+    \item \textbf{Final Swap and Inverse Permutation ($IP^{-1}$)}: After round 16, the left and right halves are exchanged to form the pre-output block $(R_{16} \,||\, L_{16})$, which passes through $IP^{-1}$ (such that $IP^{-1} \circ IP = \text{id}$) to yield ciphertext block $C$. Decryption runs the identical circuit with reversed subkeys ($K_{16}, \dots, K_1$).
+\end{enumerate}
+
+The 16 round subkeys are derived from a 64-bit user key via the \textbf{DES Key Schedule}:
+\begin{enumerate}
+    \item \textbf{Parity Stripping ($PC\text{-}1$)}: Every 8th bit (positions $8, 16, 24, 32, 40, 48, 56, 64$, originally reserved for parity checks) is discarded by Permuted Choice 1 ($PC\text{-}1$), leaving 56 secret bits split into two 28-bit registers $(C_0, D_0)$. Consequently, the effective key space is:
+    \begin{equation}
+    |\mathcal{K}| = 2^{56} \approx 7.2057 \times 10^{16} \text{ keys}
+    \end{equation}
+    \item \textbf{Circular Left Shifts}: In round $i$, both $C_{i-1}$ and $D_{i-1}$ are cyclically rotated left by $s_i = 1$ bit in rounds $i \in \{1, 2, 9, 16\}$ and $s_i = 2$ bits in all other rounds. Because $\sum_{i=1}^{16} s_i = 4(1) + 12(2) = 28$, the registers return to $(C_{16}, D_{16}) = (C_0, D_0)$, permitting subkey reversal during decryption via circular right shifts.
+    \item \textbf{Subkey Compression ($PC\text{-}2$)}: Permuted Choice 2 ($PC\text{-}2$) selects and permutes 48 bits from $C_i \,||\, D_i$ (24 bits from each half) to form round subkey $K_i$.
+\end{enumerate}
+
+\subsection{The Feistel Round Function \texorpdfstring{$f(R_{i-1}, K_i)$}{f(R, K)}}
+The round function $f: \{0, 1\}^{32} \times \{0, 1\}^{48} \to \{0, 1\}^{32}$ encapsulates all non-linear confusion and intra-round diffusion:
+\begin{equation}
+f(R_{i-1}, K_i) = P\Big(S\big(K_i \oplus E(R_{i-1})\big)\Big)
+\end{equation}
+Its four sequential stages operate as follows:
+\begin{enumerate}
+    \item \textbf{Expansion Permutation ($E$)}: Maps 32-bit $R_{i-1}$ to 48 bits by dividing it into eight 4-bit nibbles and prepending/appending adjacent boundary bits from neighboring nibbles (with wraparound between bit 32 and bit 1). Exactly 16 boundary bits are duplicated, ensuring each single-bit change affects two adjacent S-boxes.
+    \item \textbf{Subkey Mixing ($\oplus$)}: Combines the 48-bit expanded right half with $K_i$ via bitwise XOR in $\mathbb{F}_2^{48}$:
+    \begin{equation}
+    V = K_i \oplus E(R_{i-1}) = B_1 \,||\, B_2 \,||\, \dots \,||\, B_8, \quad B_j \in \{0, 1\}^6
+    \end{equation}
+    \item \textbf{S-Box Substitution ($S$)}: Eight distinct substitution tables $S_1, S_2, \dots, S_8$ map each 6-bit block $B_j$ to a 4-bit output in parallel, compressing 48 bits to 32 bits:
+    \begin{equation}
+    S(V) = S_1(B_1) \,||\, S_2(B_2) \,||\, \dots \,||\, S_8(B_8) \in \{0, 1\}^{32}
+    \end{equation}
+    Each row of every S-box is a distinct permutation of $\{0, 1, \dots, 15\}$. As the sole non-linear component of DES (all permutations and XOR operations are $\mathbb{F}_2$-linear), the S-boxes provide resistance against linear and differential cryptanalysis.
+    \item \textbf{Permutation ($P$)}: A fixed 32-bit bijection that scatters the 4 output bits of each S-box into four distinct S-box nibble groups in the subsequent round, achieving rapid avalanche across the entire block.
+\end{enumerate}
+
+\subsection{Task 2.9 Mathematical Formalization: S-Box Evaluation \texorpdfstring{$S_j(B_j)$}{Sj(Bj)}}
+According to the laboratory assignment rule $\text{nr\_sarcina} = n \bmod 11$, student index $n = 9$ corresponds to:
+\begin{equation}
+\text{nr\_sarcina} = 9 \bmod 11 = 9 \implies \text{Task 2.9}
+\end{equation}
+The specification defines the task as follows:
+\begin{quote}
+\textit{„2.9. În runda $i$ a algoritmului DES am obținut $K_i + E(R_{i-1}) = \dots$ (48 biți). Să se determine $S_j(B_j)$ pentru un $j$ dat.”}
+\end{quote}
+
+Given the 48-bit intermediate vector $V = K_i \oplus E(R_{i-1})$ and target index $j \in \{1, 2, \dots, 8\}$, evaluation proceeds deterministically:
+\begin{enumerate}
+    \item \textbf{Partitioning}: $V$ is split into 8 consecutive 6-bit blocks $B_1, B_2, \dots, B_8$.
+    \item \textbf{Block Extraction}: The target block $B_j$ is isolated as individual bits:
+    \begin{equation}
+    B_j = b_1 b_2 b_3 b_4 b_5 b_6 \in \{0, 1\}^6
+    \end{equation}
+    \item \textbf{Row Address}: The outer bits $b_1$ and $b_6$ determine the row index $r$:
+    \begin{equation}
+    r = (b_1 b_6)_2 = 2 b_1 + b_6 \in \{0, 1, 2, 3\}
+    \end{equation}
+    \item \textbf{Column Address}: The inner four bits $b_2 b_3 b_4 b_5$ determine the column index $c$:
+    \begin{equation}
+    c = (b_2 b_3 b_4 b_5)_2 = 8 b_2 + 4 b_3 + 2 b_4 + b_5 \in \{0, 1, \dots, 15\}
+    \end{equation}
+    \item \textbf{Matrix Lookup}: The 4-bit output equals the table value at coordinates $(r, c)$ encoded in 4-bit binary:
+    \begin{equation}
+    S_j(B_j) = S_j[r][c] \in \{0, 1, \dots, 15\} \equiv \{0, 1\}^4
+    \end{equation}
+\end{enumerate}
+
+\newpage
+
+% ---------------------------------------------------------
+% 3. IMPLEMENTATION
+% ---------------------------------------------------------
+\section{Implementation}
+
+The solution is implemented in Python 3 in the module \texttt{des\_task.py}. It supports direct 48-bit input (binary or hexadecimal), derivation of $K_i \oplus E(R_{i-1})$ from $K_i$ and $R_{i-1}$, random test generation, and execution of the standard FIPS-46 Round 1 test vector, while displaying intermediate decompositions, the target $4 \times 16$ S-box table, and complete round $f(R_{i-1}, K_i)$ context.
+
+\subsection{Standard DES Tables and Bitwise Helpers}
+All standard FIPS PUB 46-3 tables (\texttt{EXPANSION\_E}, \texttt{S\_BOXES}, \texttt{PERMUTATION\_P}) and generic 1-based bit permutation / XOR helpers are defined directly:
+
+\begin{lstlisting}[style=python]
+EXPANSION_E = [
+    32,  1,  2,  3,  4,  5,
+     4,  5,  6,  7,  8,  9,
+     8,  9, 10, 11, 12, 13,
+    12, 13, 14, 15, 16, 17,
+    16, 17, 18, 19, 20, 21,
+    20, 21, 22, 23, 24, 25,
+    24, 25, 26, 27, 28, 29,
+    28, 29, 30, 31, 32,  1
+]
+
+S_BOXES = [
+    # S1 (4 rows x 16 columns)
+    [
+        [14,  4, 13,  1,  2, 15, 11,  8,  3, 10,  6, 12,  5,  9,  0,  7],
+        [ 0, 15,  7,  4, 14,  2, 13,  1, 10,  6, 12, 11,  9,  5,  3,  8],
+        [ 4,  1, 14,  8, 13,  6,  2, 11, 15, 12,  9,  7,  3, 10,  5,  0],
+        [15, 12,  8,  2,  4,  9,  1,  7,  5, 11,  3, 14, 10,  0,  6, 13]
+    ],
+    # S2 .. S8 defined analogously
+]
+
+def permute(bits: str, table: list) -> str:
+    return "".join(bits[i - 1] for i in table)
+
+def xor_bits(a: str, b: str) -> str:
+    return "".join("1" if x != y else "0" for x, y in zip(a, b))
+\end{lstlisting}
+
+\subsection{Input Validation}
+Input validation enforces strict bit-length, radix, and range constraints prior to execution:
+
+\begin{lstlisting}[style=python]
+def validate_48bit_string(raw_input: str) -> str:
+    cleaned = raw_input.strip().replace(" ", "").upper()
+    if not cleaned:
+        print("Error: Input string cannot be empty.")
+        return None
+    if len(cleaned) == 12 and all(c in "0123456789ABCDEF" for c in cleaned):
+        return hex_to_bits(cleaned, 48)
+    if len(cleaned) == 48 and all(c in "01" for c in cleaned):
+        return cleaned
+    print(f"Error: Invalid 48-bit vector '{raw_input}'!")
+    print("Expected: exactly 48 binary digits ('0'/'1') or 12 hexadecimal characters (0-9, A-F).")
+    return None
+
+def validate_index_j(raw_input: str) -> int:
+    try:
+        val = int(raw_input.strip())
+        if 1 <= val <= 8:
+            return val
+        print(f"Error: S-box index {val} is out of bounds! Must be an integer between 1 and 8.")
+        return None
+    except ValueError:
+        print(f"Error: Invalid S-box index '{raw_input}'! Must be an integer between 1 and 8.")
+        return None
+\end{lstlisting}
+
+\subsection{Core S-Box Evaluation Algorithm}
+The function \texttt{evaluate\_sbox} decomposes each 6-bit chunk $B_j$ into outer row bits $(b_1, b_6)$ and inner column bits $(b_2, b_3, b_4, b_5)$, retrieves $S_j[r][c]$, and returns decimal, 4-bit binary, and hexadecimal formats:
+
+\begin{lstlisting}[style=python]
+def evaluate_sbox(j: int, block_6bit: str):
+    b1 = block_6bit[0]
+    b2 = block_6bit[1]
+    b3 = block_6bit[2]
+    b4 = block_6bit[3]
+    b5 = block_6bit[4]
+    b6 = block_6bit[5]
+
+    row_bits = b1 + b6
+    col_bits = b2 + b3 + b4 + b5
+
+    row = int(row_bits, 2)
+    col = int(col_bits, 2)
+
+    val = S_BOXES[j - 1][row][col]
+    val_bits = f"{val:04b}"
+    val_hex = f"{val:X}"
+
+    return row, col, val, val_bits, val_hex
+\end{lstlisting}
+
+\subsection{Table Visualization and Round Context}
+To display intermediate progress transparently, \texttt{print\_sbox\_table} renders the selected $4 \times 16$ substitution matrix with the matching cell bracketed, while \texttt{run\_task\_2\_9} outputs all 8 S-box evaluations and applies \texttt{PERMUTATION\_P}:
+
+\begin{lstlisting}[style=python]
+def print_sbox_table(j: int, active_row: int = None, active_col: int = None):
+    sbox = S_BOXES[j - 1]
+    print(f"\nS-Box S{j} Substitution Matrix (4 rows x 16 columns):")
+    header = "Row \\ Col |" + "".join(f" {c:2d} " for c in range(16))
+    sep = "----------+" + "-" * (16 * 4)
+    print(header)
+    print(sep)
+    for r in range(4):
+        row_str = f"  {r:1d} (0b{r:02b}) |"
+        for c in range(16):
+            cell = sbox[r][c]
+            if active_row == r and active_col == c:
+                row_str += f"[{cell:2d}]"
+            else:
+                row_str += f" {cell:2d} "
+        print(row_str)
+    print(sep)
+\end{lstlisting}
+
+\newpage
+
+% ---------------------------------------------------------
+% 4. RESULTS
+% ---------------------------------------------------------
+\section{Results}
+
+This section documents actual execution of \texttt{des\_task.py} across all operational modes: standard FIPS-46 test vector verification, manual hexadecimal entry, derivation via $E$ and $\oplus$, random input generation, and invalid input handling.
+
+\subsection{Demonstration 1: Standard FIPS-46 Test Vector (Round 1, \texorpdfstring{$S_1$}{S1})}
+Figure~\ref{fig:des_test_vec} shows Mode 4 evaluating the FIPS-46 Round 1 test vector (key \texttt{0x133457799BBCDFF1}, plaintext \texttt{0x0123456789ABCDEF}), giving $K_1 \oplus E(R_0) = \texttt{0x6117BA866527}$. Block $B_1 = \texttt{011000}$ selects row $r = (00)_2 = 0$ and column $c = (1100)_2 = 12$, returning $S_1[0][12] = 5$ (\texttt{0101}). All eight S-boxes yield \texttt{0x5C82B597}, and Permutation $P$ gives $f(R_0, K_1) = \texttt{0x234AA9BB}$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=0.53\textheight,keepaspectratio]{images/des_test_vector.png}
+    \caption{Standard FIPS-46 test vector Round 1 execution and $S_1(B_1)$ lookup.}
+    \label{fig:des_test_vec}
+\end{figure}
+
+\newpage
+\subsection{Demonstration 2: Manual Hexadecimal Input (Target \texorpdfstring{$S_4$}{S4})}
+Figure~\ref{fig:des_manual} shows Mode 1 with manual hexadecimal vector \texttt{6117BA866527} and target S-box index $j = 4$. Target block $B_4 = \texttt{111010}$ gives row $r = (10)_2 = 2$ and column $c = (1101)_2 = 13$, retrieving $S_4[2][13] = 2$ (\texttt{0010}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=0.55\textheight,keepaspectratio]{images/des_manual_hex.png}
+    \caption{Manual input mode with hexadecimal vector evaluating $S_4(B_4)$.}
+    \label{fig:des_manual}
+\end{figure}
+
+\newpage
+\subsection{Demonstration 3: Derivation Mode via \texorpdfstring{$E$}{E}-Box and XOR (Target \texorpdfstring{$S_2$}{S2})}
+Figure~\ref{fig:des_derive} demonstrates Mode 2, deriving the 48-bit input dynamically from $R_{i-1} = \texttt{0xF0AAF0AA}$ and subkey $K_i = \texttt{0x1B02EFFC7072}$. Expanding $R_{i-1}$ via \texttt{EXPANSION\_E} produces $E(R_{i-1}) = \texttt{0x7A15557A1555}$ and XOR gives \texttt{0x6117BA866527}; block $B_2 = \texttt{010001}$ then evaluates to $S_2[1][8] = 12$ (\texttt{0b1100}, \texttt{0xC}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{images/des_derive_mode.png}
+    \caption{Derivation of $K_i \oplus E(R_{i-1})$ from $K_i$ and $R_{i-1}$ with $S_2(B_2)$ lookup.}
+    \label{fig:des_derive}
+\end{figure}
+
+\subsection{Demonstration 4: Random Input Generation (Target \texorpdfstring{$S_5$}{S5})}
+Figure~\ref{fig:des_random} displays Mode 3 generating random 48-bit vector \texttt{0xB4EC9763D8AD} and random S-box index $j = 5$. Isolating $B_5 = \texttt{011000}$ selects $r = (00)_2 = 0$ and $c = (1100)_2 = 12$, yielding $S_5[0][12] = 13$ (\texttt{1101}, \texttt{0xD}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{images/des_random_gen.png}
+    \caption{Random generation mode with dynamic 48-bit vector and $S_5(B_5)$ lookup.}
+    \label{fig:des_random}
+\end{figure}
+
+\newpage
+\subsection{Demonstration 5: Defensive Input Validation}
+
+\subsubsection{Invalid 48-bit Vector Rejection}
+Figure~\ref{fig:des_val_vec} illustrates rejection of malformed input \texttt{12345XYZ}: execution halts immediately and prompts for exactly 48 binary bits or 12 hexadecimal characters.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{images/des_invalid_vector.png}
+    \caption{Input validation: Detection and rejection of malformed 48-bit vector.}
+    \label{fig:des_val_vec}
+\end{figure}
+
+\subsubsection{Out-of-Bounds S-Box Index Rejection}
+Figure~\ref{fig:des_val_j} illustrates rejection of out-of-bounds index $j = 9$, enforcing $1 \le j \le 8$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{images/des_invalid_j.png}
+    \caption{Input validation: Rejection of out-of-bounds S-box index ($j = 9$).}
+    \label{fig:des_val_j}
+\end{figure}
+
+\newpage
+
+% ---------------------------------------------------------
+% 5. CONCLUSIONS
+% ---------------------------------------------------------
+\section{Conclusions}
+
+Through the mathematical formalization, implementation, and experimental verification of Task 2.9 within the DES block cipher architecture, the following conclusions are established:
+
+\begin{enumerate}
+    \item \textbf{Cryptographic Significance of S-Boxes:} S-box substitution serves as the sole non-linear transformation in DES. Because $IP$, $IP^{-1}$, $E$, $P$, $PC\text{-}1$, $PC\text{-}2$, and $\oplus$ are all $\mathbb{F}_2$-linear, the non-linear 6-to-4-bit lookup tables $S_1 \dots S_8$ prevent the 16-round cipher from collapsing into a solvable system of linear equations.
+    \item \textbf{Synergy Within the Feistel Function:} The expansion $E$ duplicates 16 boundary bits across adjacent S-boxes before subkey mixing, while permutation $P$ distributes each S-box's 4 output bits across four distinct S-box nibble groups in the next round, establishing rapid bit avalanche across all 64 bits.
+    \item \textbf{Reversibility via Feistel Construction:} Although each S-box maps 64 inputs onto 16 outputs (4-to-1 compression) and is strictly non-invertible, the Feistel round structure $R_i = L_{i-1} \oplus f(R_{i-1}, K_i)$ enables exact decryption using the identical round function in reverse subkey order ($K_{16} \to K_1$).
+    \item \textbf{Algorithmic Verification:} Testing \texttt{des\_task.py} against the FIPS-46 Round 1 test vector (\texttt{0x6117BA866527}) confirmed exact agreement on both target S-box evaluation ($S_1(B_1) = 5$) and complete round function output ($f(R_0, K_1) = \texttt{0x234AA9BB}$), while validation routines consistently handle malformed vectors and out-of-bounds indices.
+\end{enumerate}
+
+% ---------------------------------------------------------
+% 6. SOURCE CODE
+% ---------------------------------------------------------
+\section{Source Code}
+
+The complete source code for this laboratory work is version-controlled and hosted on GitHub:
+
+\begin{center}
+\textbf{GitHub Repository Link:}\\
+\url{https://github.com/owhowh0/cs-labs/tree/main/lab4}
+\end{center}
+
+\subsection{Project Repository Structure}
+\begin{itemize}
+    \item \texttt{des\_task.py}: Complete implementation of Task 2.9 (S-box evaluation, intermediate decomposition, manual/derive/random modes, and FIPS-46 test vector).
+    \item \texttt{generate\_screenshots.py}: Automation script rendering terminal execution figures.
+    \item \texttt{report/}:
+    \begin{itemize}
+        \item \texttt{report.tex}: The complete \LaTeX{} source code for this report.
+        \item \texttt{report.pdf}: Compiled PDF report.
+        \item \texttt{labreport.cls}: Custom university report document class.
+        \item \texttt{titlesec.sty}: Heading formatting package.
+        \item \texttt{images/}: High-resolution terminal execution captures.
+    \end{itemize}
+    \item \texttt{pyproject.toml}: Project dependencies and execution metadata managed with \texttt{uv}.
+    \item \texttt{README.md}: Technical documentation and execution guide.
+\end{itemize}
+
+\end{document}
