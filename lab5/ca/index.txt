@@ -1,0 +1,3 @@
+R	271127190750Z	261127190806Z,keyCompromise	2000	unknown	/CN=charlie/O=UTM
+V	271127190755Z		2001	unknown	/CN=david/O=UTM
+V	271204102018Z		2002	unknown	/CN=charlie/O=UTM

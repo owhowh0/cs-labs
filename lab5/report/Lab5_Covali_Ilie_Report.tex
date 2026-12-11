@@ -1,0 +1,1095 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{microtype}
+\usepackage{combelow}
+
+% Distinguished font pairing: Palatino body, Inconsolata mono, Helvetica sans
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.88]{inconsolata}
+\usepackage[scaled=0.92]{helvet}
+
+\usepackage[left=2.2cm,right=2.0cm,top=2.2cm,bottom=2.2cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\setstretch{1.15}
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{0pt}
+
+% Color accents matching Lab 4 styling
+\definecolor{primary}{HTML}{1E3A5F}
+\definecolor{secondary}{HTML}{2563EB}
+\definecolor{cipherbg}{HTML}{F8FAFC}
+\definecolor{cipherframe}{HTML}{CBD5E1}
+\definecolor{plainbg}{HTML}{F3F8F4}
+\definecolor{plainframe}{HTML}{166534}
+
+% Code highlighting colors
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codeframe}{HTML}{CBD5E1}
+\definecolor{keywordcolor}{HTML}{1D4ED8}
+\definecolor{stringcolor}{HTML}{047857}
+\definecolor{commentcolor}{HTML}{64748B}
+\definecolor{numbercolor}{HTML}{94A3B8}
+
+% Clean section styling
+\titleformat{\section}
+  {\normalfont\bfseries\sffamily\color{primary}\fontsize{13}{16}\selectfont}
+  {\thesection}{0.7em}{\MakeUppercase}
+\titleformat{name=\section,numberless}
+  {\normalfont\bfseries\sffamily\color{primary}\fontsize{13}{16}\selectfont}
+  {}{0pt}{\MakeUppercase}
+\titleformat{\subsection}
+  {\normalfont\bfseries\sffamily\color{secondary}\fontsize{11.5}{14}\selectfont}
+  {\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalfont\bfseries\sffamily\color{primary}\fontsize{10.5}{13}\selectfont}
+  {\thesubsubsection}{0.6em}{}
+
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+% Headers and Footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\textit{Cryptography and Security}}
+\fancyhead[R]{\small\sffamily Laboratory Work No. 5}
+\fancyfoot[C]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+
+% Listings styling for terminal output and command execution traces
+\lstdefinestyle{terminaltrace}{
+  basicstyle=\ttfamily\fontsize{8.0}{10.0}\selectfont,
+  backgroundcolor=\color{cipherbg},
+  frame=single,
+  rulecolor=\color{cipherframe},
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=0.15cm,
+  xrightmargin=0.15cm,
+  framexleftmargin=0.2cm,
+  framexrightmargin=0.2cm,
+  framesep=5pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  captionpos=b,
+  extendedchars=true,
+  literate={ă}{{\v{a}}}1 {Ă}{{\v{A}}}1 {â}{{\^{a}}}1 {Â}{{\^{A}}}1 {î}{{\^{i}}}1 {Î}{{\^{I}}}1 {ș}{{\cb{s}}}1 {Ș}{{\cb{S}}}1 {ț}{{\cb{t}}}1 {Ț}{{\cb{T}}}1 {ş}{{\c{s}}}1 {Ş}{{\c{S}}}1 {ţ}{{\c{t}}}1 {Ţ}{{\c{T}}}1 {—}{{--}}1
+}
+
+% Listings styling for OpenSSL configuration files and shell commands
+\lstdefinestyle{cnfcode}{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\fontsize{8.0}{10.0}\selectfont,
+  keywordstyle=\bfseries\color{keywordcolor},
+  stringstyle=\color{stringcolor},
+  commentstyle=\color{commentcolor},
+  numbers=left,
+  numberstyle=\tiny\color{numbercolor},
+  numbersep=7pt,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=2,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=0.35cm,
+  xrightmargin=0.15cm,
+  framexleftmargin=0.2cm,
+  framexrightmargin=0.2cm,
+  framesep=5pt,
+  aboveskip=6pt,
+  belowskip=6pt,
+  captionpos=b
+}
+
+\begin{document}
+
+% ==============================================================================
+% TITLE PAGE
+% ==============================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{center}
+    \includegraphics[width=3.2cm]{UTM_Logo.png}\par
+    \vspace{0.25cm}
+
+    {\bfseries\fontsize{13}{16}\selectfont
+      MINISTRY OF EDUCATION AND RESEARCH\par
+      OF THE REPUBLIC OF MOLDOVA\par
+      Technical University of Moldova\par
+      Faculty of Computers, Informatics and Microelectronics\par
+      Department of Software Engineering and Automation\par
+    }
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{16}{19}\selectfont Covali Ilie, FAF-243\par}
+
+    \vspace{1.4cm}
+    {\bfseries\fontsize{30}{34}\selectfont Report\par}
+    \vspace{0.25cm}
+    {\itshape\fontsize{18}{22}\selectfont Laboratory Work No. 5\par}
+    {\bfseries\itshape\fontsize{18}{22}\selectfont Cryptography and Security\par}
+
+    \vspace{1.0cm}
+    {\fontsize{17}{21}\selectfont Topic: Public Key Infrastructure (PKI) and Digital Signatures (DSA)\par}
+    \vspace{0.3cm}
+    {\fontsize{13}{16}\selectfont Implementation of an Internal Certificate Authority, RSA Key Hierarchy, Document Signing, Integrity Verification, and CRL Revocation Mechanics with OpenSSL\par}
+  \end{center}
+
+  \vfill
+  \begin{flushright}
+    {\fontsize{14}{17}\selectfont Checked by:}\par
+    \textbf{Maia Zaica}, \textit{university assistant}
+  \end{flushright}
+
+  \vfill
+  \begin{center}
+    {\bfseries\fontsize{13}{16}\selectfont Chi\cb{s}in\u{a}u -- 2026}
+  \end{center}
+\end{titlepage}
+
+% ==============================================================================
+% CONTENTS
+% ==============================================================================
+\pagenumbering{arabic}
+\setcounter{page}{2}
+\tableofcontents
+\newpage
+
+% ==============================================================================
+% INTRODUCTION
+% ==============================================================================
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+The transition from symmetric cryptosystems to asymmetric public-key cryptography solved one of the oldest paradoxes in computer security: how two mutually untrusted parties can establish secure, confidential communication over an insecure transmission channel without previously sharing a secret key. In Laboratory Work No.~4, we examined block ciphers through the Data Encryption Standard (DES), illustrating how iterated rounds of substitution boxes (S-boxes) and linear permutations create computational confusion and diffusion. However, symmetric cryptography fundamentally assumes that the shared key has already been securely exchanged out-of-band and that both parties are implicitly identified. Symmetric ciphers cannot inherently guarantee non-repudiation, nor can they scale to global communication networks containing billions of independent endpoints.
+
+Asymmetric cryptography, introduced through the seminal work of Diffie, Hellman, Merkle, Rivest, Shamir, and Adleman, decoupling the cryptographic transformation into two complementary keys: a public key for encryption and signature verification, and a private key for decryption and signature generation. Nevertheless, asymmetric cryptography introduces a critical systemic vulnerability: the \textbf{Identity Binding Problem}. While Alice can easily obtain a public key purported to belong to Bob, the mathematical structure of asymmetric algorithms provides no intrinsic evidence connecting that mathematical key pair to the physical or legal entity ``Bob.'' In the absence of an authenticated binding mechanism, an active adversary (Eve) can mount a devastating Man-in-the-Middle (MitM) attack by intercepting communications, generating a substitute key pair, and impersonating Bob without detection.
+
+To solve the identity binding problem at enterprise and global scales, computer scientists developed the \textbf{Public Key Infrastructure (PKI)}. A PKI is an integrated framework of policies, cryptographic standards, hardware, software, and administrative procedures designed to manage the entire lifecycle of public-key credentials: generation, verification, issuance, publication, renewal, and revocation. At the core of every PKI resides the \textbf{Certificate Authority (CA)}, a trusted third party that cryptographically binds an entity's identity (such as its Common Name and Organization) to its public key via a digitally signed \textbf{X.509 Certificate}.
+
+In this laboratory work, I designed, deployed, and validated an internal enterprise PKI and a digital signature verification framework using the industrial-grade \texttt{OpenSSL} suite. In strict accordance with the laboratory specifications, the system fulfills the following technical requirements:
+\begin{enumerate}
+  \item \textbf{Internal Certificate Authority Setup:} Initialized a standalone Root CA hierarchy, configured stateful tracking databases (\texttt{serial}, \texttt{index.txt}, \texttt{crlnumber}), and defined operational profiles in an OpenSSL configuration script (\texttt{openssl.cnf}).
+  \item \textbf{Root Key and Self-Signed Certificate Parameters:} Generated a 4096-bit RSA root private key with hardened file permissions (\texttt{chmod 400}) and produced a self-signed X.509 Root CA certificate with a validity period of 10 years (3650 days) using SHA-256 and \texttt{v3\_ca} extensions (\texttt{CA:TRUE}).
+  \item \textbf{User Lifecycle and Certificate Issuance:} Established subordinate user profiles for independent entities (\textit{Charlie} and \textit{David}). Generated 2048-bit RSA end-entity key pairs and issued X.509 user certificates with 365-day validity, enforcing end-entity constraints (\texttt{CA:FALSE}, \texttt{digitalSignature}, \texttt{nonRepudiation}).
+  \item \textbf{Digital Signature Generation and Verification:} Executed asymmetric document signing using SHA-256 and Charlie's private key on a financial transaction record (\texttt{invoice.txt}). Successfully verified the signature using Charlie's public key extracted directly from his issued X.509 certificate.
+  \item \textbf{Tamper-Resistance Testing:} Conducted an active integrity attack by modifying the invoice payload (\texttt{invoice\_tampered.txt}). Demonstrated that the RSA signature verification fails completely upon detecting a modified payload, proving the mathematical integrity guarantee.
+  \item \textbf{Certificate Revocation and CRL Enforcement:} Successfully revoked Charlie's certificate with the explicit reason code \texttt{keyCompromise}. Generated and published an X.509 v2 Certificate Revocation List (CRL). Demonstrated that while standard chain verification succeeds, CRL-enforced verification (\texttt{-crl\_check}) correctly rejects Charlie's revoked certificate while continuing to accept David's valid certificate.
+\end{enumerate}
+
+\newpage
+% ==============================================================================
+% 1 SHORT THEORY
+% ==============================================================================
+\section{Short Theory}
+
+\subsection{Mathematical Foundations of the RSA Cryptosystem}
+
+The RSA algorithm, developed in 1977 by Ron Rivest, Adi Shamir, and Leonard Adleman, derives its computational security from the asymmetric hardness of the \textbf{Integer Factorization Problem (IFP)}. While multiplying two large prime numbers is computationally trivial, factoring the resulting composite modulus into its constituent primes is computationally infeasible when the modulus is sufficiently large.
+
+\subsubsection{Key Generation Protocol}
+The mathematical formulation of RSA key generation proceeds as follows:
+\begin{enumerate}
+  \item Two distinct, secret prime numbers $p$ and $q$ of approximately equal bit length are selected randomly:
+  \begin{equation}
+    p, q \in \mathbb{P}, \quad p \ne q.
+  \end{equation}
+  \item The composite modulus $n$ is computed as the product of the two primes:
+  \begin{equation}
+    n = p \cdot q.
+  \end{equation}
+  The bit length of $n$ represents the cryptographic key length ($\kappa = \lceil \log_2 n \rceil$).
+  \item Euler's totient function $\phi(n)$, which counts the number of positive integers up to $n$ relatively prime to $n$, is calculated:
+  \begin{equation}
+    \phi(n) = (p - 1)(q - 1).
+  \end{equation}
+  \item An integer $e$ is chosen as the public exponent such that:
+  \begin{equation}
+    1 < e < \phi(n) \quad \text{and} \quad \gcd(e, \phi(n)) = 1.
+  \end{equation}
+  In modern implementations, $e$ is universally chosen as the fourth Fermat prime:
+  \begin{equation}
+    F_4 = 2^{2^4} + 1 = 65537 = \texttt{0x10001},
+  \end{equation}
+  because its binary representation ($10000000000000001_2$) contains only two active bits, minimizing the number of modular multiplications required during modular exponentiation ($x^e \bmod n$).
+  \item The private exponent $d$ is determined as the modular multiplicative inverse of $e$ modulo $\phi(n)$ via the Extended Euclidean Algorithm:
+  \begin{equation}
+    d \equiv e^{-1} \pmod{\phi(n)} \iff e \cdot d \equiv 1 \pmod{\phi(n)}.
+  \end{equation}
+\end{enumerate}
+The resulting \textbf{public key} is the tuple $(n, e)$, and the corresponding \textbf{private key} is the tuple $(n, d)$, with primes $p, q$ and totient $\phi(n)$ securely erased.
+
+\subsubsection{Mathematical Duality: Encryption vs. Digital Signatures}
+The mathematical symmetry of RSA enables both confidentiality (encryption) and authenticity (digital signatures):
+\begin{itemize}
+  \item \textbf{Public-Key Encryption:} A sender encrypts a message $m \in \mathbb{Z}_n$ using the recipient's public key $(n, e)$:
+  \begin{equation}
+    c \equiv m^e \pmod n.
+  \end{equation}
+  The recipient reconstructs the plaintext message using their secret private key $(n, d)$:
+  \begin{equation}
+    m' \equiv c^d \equiv (m^e)^d \equiv m^{e \cdot d} \pmod n.
+  \end{equation}
+  \item \textbf{Digital Signature Generation:} A signer generates a signature $s$ on message digest $h \in \mathbb{Z}_n$ using their secret private key $(n, d)$:
+  \begin{equation}
+    s \equiv h^d \pmod n.
+  \end{equation}
+  Any recipient possessing the signer's public key $(n, e)$ can verify the signature by recovering the digest:
+  \begin{equation}
+    h' \equiv s^e \equiv (h^d)^e \equiv h^{d \cdot e} \pmod n.
+  \end{equation}
+  The signature is accepted if and only if $h' \equiv h$.
+\end{itemize}
+
+\subsubsection{Euler's Theorem and Invertibility Proof}
+The correctness of RSA digital signatures rests upon Euler's totient theorem:
+\begin{equation}
+  a^{\phi(n)} \equiv 1 \pmod n, \quad \forall a \text{ such that } \gcd(a, n) = 1.
+\end{equation}
+Since $e \cdot d \equiv 1 \pmod{\phi(n)}$, there exists an integer $k \ge 1$ such that:
+\begin{equation}
+  e \cdot d = k \cdot \phi(n) + 1.
+\end{equation}
+Substituting this into the signature verification equation yields:
+\begin{equation}
+  s^e \equiv (h^d)^e \equiv h^{e \cdot d} \equiv h^{k \cdot \phi(n) + 1} \equiv (h^{\phi(n)})^k \cdot h \equiv (1)^k \cdot h \equiv h \pmod n.
+\end{equation}
+By the Chinese Remainder Theorem, this equivalence holds identically for all $h \in \mathbb{Z}_n$, including cases where $\gcd(h, n) > 1$.
+
+\subsection{Digital Signatures and the Hash-then-Sign Paradigm}
+
+Directly signing an arbitrary-length message $M$ using RSA is both mathematically insecure and computationally prohibitive:
+\begin{enumerate}
+  \item \textbf{Message Dimension Limits:} The raw RSA operation requires that the numerical value of the message be strictly less than the modulus ($M < n$). A 2048-bit key can process a maximum payload of 256 bytes.
+  \item \textbf{Existential Forgery on Raw RSA:} Due to the homomorphic property of RSA:
+  \begin{equation}
+    (s_1 \cdot s_2)^e \equiv s_1^e \cdot s_2^e \equiv M_1 \cdot M_2 \pmod n.
+  \end{equation}
+  An adversary could forge a valid signature $s = s_1 \cdot s_2$ on the synthesized message $M = M_1 \cdot M_2$ without possessing private key $d$.
+  \item \textbf{Computational Inefficiency:} Modular exponentiation with 2048-bit or 4096-bit exponents involves millions of CPU cycles. Signing megabytes of data directly would cause extreme processing latency.
+\end{enumerate}
+
+To circumvent these limitations, modern digital signatures universally adopt the \textbf{Hash-then-Sign} paradigm. Instead of signing message $M$ directly, the signer computes a fixed-length cryptographic hash $H(M)$ using a collision-resistant hash function (such as SHA-256), applies standard padding (PKCS\#1 v1.5 or PSS), and signs the formatted digest:
+\begin{equation}
+  s = \mathrm{Sign}_{K_{\text{priv}}}(M) \equiv ( \mathrm{Pad}(H(M)) )^d \pmod n.
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.92, every node/.style={transform shape},
+  box/.style={rectangle, draw=primary, fill=cipherbg, rounded corners=4pt, thick, align=center, text width=2.5cm, minimum height=1.05cm, font=\sffamily\small},
+  secbox/.style={rectangle, draw=secondary, fill=codebg, rounded corners=4pt, thick, align=center, text width=2.6cm, minimum height=1.05cm, font=\sffamily\small},
+  critbox/.style={rectangle, draw=primary, fill=white, rounded corners=4pt, thick, align=center, text width=2.8cm, minimum height=1.05cm, font=\sffamily\small},
+  keytag/.style={rectangle, draw=secondary!80!black, fill=secondary!10, rounded corners=3pt, font=\sffamily\scriptsize, align=center, inner sep=3pt},
+  succbox/.style={rectangle, draw=plainframe, fill=plainbg, rounded corners=3pt, thick, font=\bfseries\sffamily\footnotesize, align=center, text width=3.2cm, minimum height=0.8cm},
+  failbox/.style={rectangle, draw=red!80!black, fill=red!10, rounded corners=3pt, thick, font=\bfseries\sffamily\footnotesize, align=center, text width=3.2cm, minimum height=0.8cm},
+  arrow/.style={-{Stealth[length=6pt]}, thick, draw=primary},
+  darrow/.style={-{Stealth[length=6pt]}, thick, dashed, draw=secondary}
+]
+  % Container for Signing Phase
+  \draw[draw=primary!30, fill=primary!3, rounded corners=6pt] (-0.3, 1.9) rectangle (15.5, 5.3);
+  \node[font=\bfseries\sffamily\color{primary}, anchor=north] at (7.9, 5.1) {PHASE 1: DIGITAL SIGNATURE GENERATION (SIGNER)};
+
+  % Signing Nodes
+  \node[box] (doc) at (1.6, 3.1) {\textbf{Document} $M$\\\scriptsize (\texttt{invoice.txt})};
+  \node[secbox] (hash) at (5.8, 3.1) {\textbf{SHA-256 Hash}\\$H(M)$};
+  \node[critbox] (sign) at (10.0, 3.1) {\textbf{RSA Sign with} $d$\\$s \equiv H(M)^d \bmod n$};
+  \node[keytag] (privkey) at (10.0, 4.35) {\textbf{Private Key} $d$ (Charlie)};
+  \node[box] (sig) at (14.1, 3.1) {\textbf{Signature} $s$\\\scriptsize (\texttt{invoice.sig})};
+
+  \draw[arrow] (doc) -- (hash);
+  \draw[arrow] (hash) -- (sign);
+  \draw[-{Stealth[length=4pt]}, thick, draw=secondary!80!black] (privkey) -- (sign);
+  \draw[arrow] (sign) -- (sig);
+
+  % Container for Verification Phase
+  \draw[draw=secondary!30, fill=secondary!3, rounded corners=6pt] (-0.3, -4.7) rectangle (15.5, 1.3);
+  \node[font=\bfseries\sffamily\color{secondary}, anchor=north] at (7.9, 1.2) {PHASE 2: SIGNATURE VERIFICATION \& INTEGRITY CHECK (RELYING PARTY)};
+
+  % Nodes in Verification Phase
+  \node[box] (doc2) at (1.6, -0.6) {\textbf{Received} $M'$\\\scriptsize (original / altered)};
+  \node[secbox] (hash2) at (5.8, -0.6) {\textbf{SHA-256 Hash}\\$H(M')$};
+
+  \node[critbox] (verify) at (10.0, -0.6) {\textbf{RSA Verify with} $e$\\$h_{\text{rec}} \equiv s^e \bmod n$};
+  \node[keytag] (pubkey) at (10.0, 0.5) {\textbf{Public Key} $e$ (Charlie)};
+  \node[box] (sig2) at (14.1, -0.6) {\textbf{Received}\\Signature $s$};
+
+  % Center: Comparator
+  \node[critbox, draw=primary, fill=cipherbg, text width=3.8cm, minimum height=1.1cm] (comp) at (7.9, -2.2) {\textbf{Integrity Comparator}\\$H(M') \stackrel{?}{=} h_{\text{rec}}$};
+
+  % Transmission arrows with neat tags
+  \draw[darrow] (doc.south) -- (doc2.north) node[midway, fill=white, text=secondary, inner sep=1.5pt, font=\scriptsize\sffamily] {Transmission};
+  \draw[darrow] (sig.south) -- (sig2.north) node[midway, fill=white, text=secondary, inner sep=1.5pt, font=\scriptsize\sffamily] {Transmission};
+
+  % Verification flow
+  \draw[arrow] (doc2) -- (hash2);
+  \draw[arrow] (sig2) -- (verify);
+  \draw[-{Stealth[length=4pt]}, thick, draw=secondary!80!black] (pubkey) -- (verify);
+
+  % Converge into comparator (entering top)
+  \draw[arrow] (hash2.south) |- node[pos=0.25, left=2pt, font=\scriptsize\sffamily] {Digest $H(M')$} ($(comp.north)+( -0.9, 0)$);
+  \draw[arrow] (verify.south) |- node[pos=0.25, right=2pt, font=\scriptsize\sffamily] {Recovered $h_{\text{rec}}$} ($(comp.north)+( 0.9, 0)$);
+
+  % Outcome branches
+  \node[succbox] (succ) at (3.8, -4.0) {\textbf{Verified OK}\\ \scriptsize Authentic \& Intact};
+  \node[failbox] (fail) at (12.0, -4.0) {\textbf{Verification Failure}\\ \scriptsize Modified Payload / Bad Sig};
+
+  \draw[-{Stealth[length=5pt]}, thick, draw=plainframe] (comp.south) -- ++(0, -0.5) -| (succ.north) node[pos=0.35, above=2pt, font=\scriptsize\sffamily\bfseries, text=plainframe] {Match ($H = h_{\text{rec}}$)};
+  \draw[-{Stealth[length=5pt]}, thick, draw=red!80!black] (comp.south) -- ++(0, -0.5) -| (fail.north) node[pos=0.35, above=2pt, font=\scriptsize\sffamily\bfseries, text=red!80!black] {Mismatch ($H \ne h_{\text{rec}}$)};
+\end{tikzpicture}
+\caption{Mathematical workflow of the Hash-then-Sign digital signature and verification pipeline.}
+\label{fig:hash_sign_pipeline}
+\end{figure}
+
+The security of the resulting signature provides three indispensable guarantees:
+\begin{enumerate}
+  \item \textbf{Data Integrity:} If an adversary alters even a single bit of $M \to M'$, the strict avalanche effect of SHA-256 ensures that $H(M') \ne H(M)$ with probability $1 - 2^{-256}$. The extracted hash $s^e \bmod n$ will not match $H(M')$, exposing the modification.
+  \item \textbf{Authenticity / Identity Verification:} Because computing $s$ requires knowledge of the private exponent $d$, only the legitimate owner of the private key could have created the signature.
+  \item \textbf{Non-Repudiation:} Once signed, the signer cannot legally or cryptographically deny authoring the document, as no other entity possesses $d$.
+\end{enumerate}
+
+\subsection{Public Key Infrastructure (PKI) and X.509 Architecture}
+
+A digital signature proves that a document was signed by a specific private key; it does not prove who owns that private key. The Public Key Infrastructure (PKI) bridges this trust gap by binding cryptographic keys to verified real-world identities.
+
+\subsubsection{Core PKI Architectural Components}
+An operational PKI consists of four primary structural elements:
+\begin{enumerate}
+  \item \textbf{Certificate Authority (CA):} The authoritative root of trust responsible for validating identities, issuing digitally signed certificates, and publishing revocation lists.
+  \item \textbf{Registration Authority (RA):} An intermediary administrative body that verifies user identity documents and approves Certificate Signing Requests (CSR) before forwarding them to the CA.
+  \item \textbf{Certificate Repository \& CRL Distribution Points:} Network storage systems (LDAP, HTTP) that publish active certificates and Certificate Revocation Lists.
+  \item \textbf{Relying Parties (End Entities):} Users, applications, and operating systems that evaluate certificate paths to determine whether a presented public key can be trusted.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  scale=0.92, every node/.style={transform shape},
+  rootbox/.style={rectangle, draw=primary, fill=cipherbg, rounded corners=5pt, thick, align=center, text width=6.6cm, minimum height=1.35cm, font=\sffamily},
+  userbox/.style={rectangle, draw=secondary, fill=codebg, rounded corners=4pt, thick, align=center, text width=4.3cm, minimum height=1.5cm, font=\sffamily},
+  crlbox/.style={rectangle, draw=red!70!black, fill=red!5, rounded corners=4pt, thick, align=center, text width=4.5cm, minimum height=1.5cm, font=\sffamily},
+  leafbox/.style={rectangle, draw=plainframe, fill=plainbg, rounded corners=4pt, thick, align=center, text width=4.3cm, minimum height=1.4cm, font=\sffamily},
+  chkbox/.style={rectangle, draw=primary, fill=cipherbg, rounded corners=4pt, thick, align=center, text width=4.5cm, minimum height=1.4cm, font=\sffamily},
+  carrow/.style={-{Stealth[length=6pt]}, thick, draw=primary},
+  redarrow/.style={-{Stealth[length=6pt]}, thick, draw=red!80!black},
+  rarrow/.style={-{Stealth[length=6pt]}, thick, dashed, draw=red!80!black}
+]
+  % Level 1: Root CA
+  \node[rootbox] (root) at (8.0, 7.3) {
+    \textbf{UTM Internal Root CA}\\
+    \footnotesize 4096-bit RSA $\cdot$ Valid 10 Years (3650 days)\\
+    \scriptsize Self-Signed $\cdot$ \texttt{CA:TRUE} $\cdot$ \texttt{keyCertSign, cRLSign}
+  };
+
+  % Level 2: End-Entities and CRL (3 Columns)
+  \node[userbox] (charlie) at (2.5, 4.0) {
+    \textbf{Charlie's Certificate}\\
+    \footnotesize Serial: \texttt{2000} $\cdot$ 2048-bit RSA\\
+    \scriptsize Valid 365 Days $\cdot$ \texttt{CA:FALSE}\\
+    \scriptsize \texttt{digitalSignature, nonRepudiation}\\
+    \scriptsize Status: \textbf{\textcolor{red!80!black}{REVOKED}}
+  };
+
+  \node[crlbox] (crl) at (8.0, 4.0) {
+    \textbf{Certificate Revocation List}\\
+    \footnotesize X.509 v2 CRL (\texttt{ca/crl/ca.crl})\\
+    \scriptsize Issued by Root CA $\cdot$ Number: \texttt{1}\\
+    \scriptsize Revoked Serial: \texttt{2000} (Charlie)\\
+    \scriptsize Reason: \texttt{Key Compromise}
+  };
+
+  \node[userbox] (david) at (13.5, 4.0) {
+    \textbf{David's Certificate}\\
+    \footnotesize Serial: \texttt{2001} $\cdot$ 2048-bit RSA\\
+    \scriptsize Valid 365 Days $\cdot$ \texttt{CA:FALSE}\\
+    \scriptsize \texttt{digitalSignature, nonRepudiation}\\
+    \scriptsize Status: \textbf{\textcolor{plainframe}{VALID}}
+  };
+
+  % Level 3: Artifacts and Validation (3 Columns)
+  \node[leafbox] (invoice) at (2.5, 0.7) {
+    \textbf{Signed Invoice \#402}\\
+    \footnotesize 250 EUR Authorization\\
+    \scriptsize Detached Sig: \texttt{invoice.sig}\\
+    \scriptsize \textcolor{plainframe}{\textbf{Authentic:}} Verified OK\\
+    \scriptsize \textcolor{red!80!black}{\textbf{Tamper Test:}} Rejection
+  };
+
+  \node[chkbox] (crlcheck) at (8.0, 0.7) {
+    \textbf{CRL Path Enforcement}\\
+    \footnotesize \texttt{openssl verify -crl\_check}\\
+    \scriptsize \textbf{Charlie:} \textcolor{red!80!black}{Error 23 (revoked)}\\
+    \scriptsize \textbf{David:} \textcolor{plainframe}{\textbf{Verified OK (valid)}}
+  };
+
+  \node[leafbox, draw=secondary, fill=codebg] (davidapp) at (13.5, 0.7) {
+    \textbf{David's Operations}\\
+    \footnotesize Active Trusted Entity\\
+    \scriptsize Chain Validation: \textbf{\textcolor{plainframe}{OK}}\\
+    \scriptsize Database Status: \texttt{V}\\
+    \scriptsize Ready for Secure Operations
+  };
+
+  % Arrows from Root CA
+  \draw[carrow] (root.south) -- (charlie.north) node[pos=0.45, above left=1pt, font=\scriptsize\sffamily, text=secondary] {Signs CSR};
+  \draw[redarrow] (root.south) -- (crl.north) node[pos=0.45, fill=white, inner sep=2pt, font=\scriptsize\sffamily, text=red!80!black] {Issues CRL (\texttt{-gencrl})};
+  \draw[carrow] (root.south) -- (david.north) node[pos=0.45, above right=1pt, font=\scriptsize\sffamily, text=secondary] {Signs CSR};
+
+  % Level 2 to Level 3 Arrows
+  \draw[carrow] (charlie.south) -- (invoice.north) node[midway, left=2pt, font=\scriptsize\sffamily] {Signs};
+  \draw[redarrow] (crl.south) -- (crlcheck.north) node[midway, fill=white, inner sep=2pt, font=\scriptsize\sffamily, text=red!80!black] {Enforces};
+  \draw[carrow] (david.south) -- (davidapp.north) node[midway, right=2pt, font=\scriptsize\sffamily] {Active};
+
+  % Horizontal Revocation Arrow from Charlie to CRL
+  \draw[rarrow] (charlie.east) -- node[midway, above=2pt, font=\tiny\sffamily\bfseries, text=red!80!black] {Revoked} (crl.west);
+
+  % Verification check references
+  \draw[-{Stealth[length=4pt]}, dashed, draw=secondary] (invoice.east) -- (crlcheck.west);
+  \draw[-{Stealth[length=4pt]}, dashed, draw=secondary] (davidapp.west) -- (crlcheck.east);
+\end{tikzpicture}
+\caption{Architectural hierarchy of the deployed Internal PKI, certificate issuance, and revocation pathways.}
+\label{fig:pki_hierarchy}
+\end{figure}
+
+\subsubsection{The X.509 v3 Certificate Standard}
+The structural schema of an X.509 v3 digital certificate is defined by ITU-T Recommendation X.509 and codified in IETF RFC 5280. A certificate is serialized in Abstract Syntax Notation One (ASN.1) Distinguished Encoding Rules (DER) or Base64-encoded PEM format:
+\begin{itemize}
+  \item \textbf{Version:} Specifies whether the certificate adheres to X.509 v1, v2, or v3 (version 3 enables standard extensions).
+  \item \textbf{Serial Number:} A unique positive integer assigned by the CA to distinguish the certificate throughout the CA's operating lifetime.
+  \item \textbf{Signature Algorithm Identifier:} Identifies the cryptographic algorithm and hash function used by the CA to sign the certificate (e.g., \texttt{sha256WithRSAEncryption}).
+  \item \textbf{Issuer Distinguished Name (DN):} The identity of the issuing CA (e.g., \texttt{CN=UTM Internal Root CA, O=UTM}).
+  \item \textbf{Validity Window:} Comprises two timestamps: \texttt{notBefore} (issuance time) and \texttt{notAfter} (expiration cutoff).
+  \item \textbf{Subject Distinguished Name (DN):} The identity of the entity whose public key is certified (e.g., \texttt{CN=charlie, O=UTM}).
+  \item \textbf{Subject Public Key Info:} The public key material, algorithm parameters, and bit length (e.g., 2048-bit or 4096-bit RSA).
+  \item \textbf{X.509 v3 Standard Extensions:}
+  \begin{itemize}
+    \item \textbf{Basic Constraints (\texttt{basicConstraints}):} A boolean flag indicating whether the certificate belongs to a Certificate Authority (\texttt{CA:TRUE}) or an end entity (\texttt{CA:FALSE}). If critical, software must reject any certificate path where a non-CA certificate attempts to sign another certificate.
+    \item \textbf{Key Usage (\texttt{keyUsage}):} Restricts the permissible cryptographic purposes of the key (e.g., \texttt{keyCertSign} for signing subordinate certificates, \texttt{cRLSign} for signing CRLs, \texttt{digitalSignature} for signing documents, and \texttt{nonRepudiation} for legal accountability).
+    \item \textbf{Subject Key Identifier (SKI):} A 160-bit SHA-1 hash of the subject's public key, enabling rapid certificate path discovery.
+  \end{itemize}
+\end{itemize}
+
+\subsection{Certificate Revocation Mechanics and CRL Verification}
+
+Digital certificates possess a fixed operational expiration date (\texttt{notAfter}). However, unforeseen security events frequently require a certificate to be invalidated \textit{prior} to its natural expiration:
+\begin{enumerate}
+  \item The subject's private key is compromised, leaked, stolen, or factored.
+  \item The subject's relationship with the organization is terminated (e.g., employee resignation).
+  \item The certificate parameters were misissued or the CA's private key itself was compromised.
+\end{enumerate}
+
+\subsubsection{Certificate Revocation Lists (CRLs)}
+The foundational revocation mechanism defined in RFC 5280 is the \textbf{Certificate Revocation List (CRL)}. A CRL is a time-stamped, digitally signed list issued periodically by a CA that enumerates the serial numbers of revoked certificates alongside the exact revocation timestamp and the standardized revocation reason code:
+\begin{itemize}
+  \item \texttt{unspecified (0)}: Revocation occurred without a specified rationale.
+  \item \texttt{keyCompromise (1)}: The private key is known or suspected to have been compromised by an unauthorized party.
+  \item \texttt{cACompromise (2)}: The private key of an issuing CA has been compromised.
+  \item \texttt{affiliationChanged (3)}: The subject's organizational affiliation has changed.
+  \item \texttt{superseded (4)}: The certificate has been replaced with a newly issued certificate.
+  \item \texttt{cessationOfOperation (5)}: The certified entity has ceased business operations.
+\end{itemize}
+
+\subsubsection{CRL-Enforced Path Validation}
+When a client application (such as OpenSSL or a web browser) validates a certificate under CRL enforcement (\texttt{-crl\_check}), the verification engine performs a two-stage evaluation:
+\begin{enumerate}
+  \item \textbf{Cryptographic Chain Verification:} The client verifies that the certificate was signed by a trusted Root CA and that current system time falls within the $[\texttt{notBefore}, \texttt{notAfter}]$ validity window.
+  \item \textbf{Revocation List Lookup:} The client inspects the latest CRL signed by the same CA, verifies the CA's signature over the CRL, ensures that current time is within $[\texttt{Last Update}, \texttt{Next Update}]$, and searches the revoked entries for the target certificate's serial number. If the serial is present, validation aborts immediately with an error (e.g., OpenSSL Error 23: \textit{certificate revoked}).
+\end{enumerate}
+
+\newpage
+% ==============================================================================
+% 2 IMPLEMENTATION ARCHITECTURE
+% ==============================================================================
+\section{System Architecture and OpenSSL Configuration}
+
+To build a deterministic, reproducible, and industrial-grade internal PKI, I established a dedicated directory hierarchy and engineered a custom OpenSSL configuration file (\texttt{openssl.cnf}).
+
+\subsection{Directory Structure and State Management}
+
+An operational OpenSSL CA requires persistent storage for issued certificates, private keys, revocation lists, and tracking registers. The workspace layout was organized according to the following architecture:
+
+\begin{lstlisting}[style=terminaltrace]
+lab5_v2/
+|-- ca/                          # Certificate Authority Root Workspace
+|   |-- certs/                   # Published CA certificates
+|   |   `-- ca.crt               # Self-signed Root CA certificate (4096-bit RSA)
+|   |-- crl/                     # Certificate Revocation Lists
+|   |   `-- ca.crl               # Generated X.509 v2 CRL
+|   |-- newcerts/                # Archive of issued certificates indexed by serial
+|   |   |-- 2000.pem             # Charlie's archived certificate copy
+|   |   `-- 2001.pem             # David's archived certificate copy
+|   |-- private/                 # CA Private storage (strictly protected: mode 0700)
+|   |   `-- ca.key               # CA 4096-bit private key (mode 0400)
+|   |-- crlnumber                # Hex counter for tracking CRL revisions (starts at 01)
+|   |-- index.txt                # Flat-file database recording all certificate states
+|   `-- serial                   # Monotonically increasing serial counter (starts at 2000)
+|-- users/                       # End-entity cryptographic credentials
+|   |-- charlie/                 # User Charlie's workspace
+|   |   |-- charlie.key          # 2048-bit RSA private key
+|   |   |-- charlie.csr          # Certificate Signing Request
+|   |   |-- charlie.crt          # CA-issued X.509 certificate
+|   |   `-- charlie.pub          # Extracted RSA public key
+|   `-- david/                   # User David's workspace
+|       |-- david.key            # 2048-bit RSA private key
+|       |-- david.csr            # Certificate Signing Request
+|       `-- david.crt            # CA-issued X.509 certificate
+|-- invoice.txt                  # Original authentic financial record
+|-- invoice.sig                  # Charlie's detached SHA-256 digital signature
+|-- invoice_tampered.txt         # Fraudulent invoice payload for tamper testing
+`-- openssl.cnf                  # Custom PKI policy and profile definition
+\end{lstlisting}
+
+State management is initialized using standard administrative files:
+\begin{itemize}
+  \item \texttt{ca/serial}: Initialized to \texttt{2000}, ensuring that newly minted certificates receive explicit, human-readable serial numbers starting from $2000_{16}$.
+  \item \texttt{ca/crlnumber}: Initialized to \texttt{01}, tracking the chronological version of published CRLs.
+  \item \texttt{ca/index.txt}: An empty flat database file updated atomically by OpenSSL with flags (\texttt{V} for Valid, \texttt{R} for Revoked, \texttt{E} for Expired).
+\end{itemize}
+
+\subsection{Configuration Engineering: \texttt{openssl.cnf}}
+
+OpenSSL relies on an expressive configuration grammar to control certificate issuance policies, cryptographic algorithms, validity constraints, and X.509 v3 extension blocks. Listing~\ref{lst:openssl_cnf} displays the custom configuration file developed for this laboratory work.
+
+\begin{lstlisting}[style=cnfcode, caption={Comprehensive OpenSSL PKI configuration file (\texttt{openssl.cnf}).}, label={lst:openssl_cnf}]
+[ ca ]
+default_ca = CA_default
+
+[ CA_default ]
+dir              = ./ca
+database         = $dir/index.txt
+new_certs_dir    = $dir/newcerts
+serial           = $dir/serial
+crlnumber        = $dir/crlnumber
+certificate      = $dir/certs/ca.crt
+private_key      = $dir/private/ca.key
+default_md       = sha256
+default_days     = 365
+default_crl_days = 30
+unique_subject   = no
+policy           = policy_any
+
+[ policy_any ]
+commonName       = supplied
+organizationName = optional
+countryName      = optional
+
+[ req ]
+distinguished_name = req_dn
+prompt             = no
+default_md         = sha256
+
+[ req_dn ]
+CN = placeholder
+
+[ v3_ca ]
+basicConstraints     = critical, CA:true
+keyUsage             = critical, keyCertSign, cRLSign
+subjectKeyIdentifier = hash
+
+[ usr_cert ]
+basicConstraints = CA:false
+keyUsage         = critical, digitalSignature, nonRepudiation
+\end{lstlisting}
+
+\subsubsection{Technical Dissection of Configuration Sections}
+\begin{enumerate}
+  \item \textbf{\texttt{[ ca ]} and \texttt{[ CA\_default ]}:}
+  \begin{itemize}
+    \item \texttt{dir = ./ca}: Declares the relative root path for the PKI working directory.
+    \item \texttt{default\_md = sha256}: Enforces the SHA-256 cryptographic digest across all certificate and CRL signing operations, eliminating legacy vulnerabilities associated with MD5 and SHA-1.
+    \item \texttt{default\_days = 365}: Sets the standard certificate validity span to exactly 365 days (1 year), fulfilling the laboratory requirement for end users.
+    \item \texttt{default\_crl\_days = 30}: Specifies that newly generated CRLs remain valid for 30 days before requiring rotation.
+    \item \texttt{unique\_subject = no}: Allows the CA database to issue new certificates to an existing Subject DN without requiring manual revocation of historical entries.
+    \item \texttt{policy = policy\_any}: Relaxes strict country, state, and organizational name matching constraints, mandating only that the \texttt{commonName} field be provided.
+  \end{itemize}
+  \item \textbf{\texttt{[ req ]} and \texttt{[ req\_dn ]}:}
+  \begin{itemize}
+    \item \texttt{prompt = no}: Disables interactive command-line prompting, enabling the automated ingestion of Distinguished Names via the \texttt{-subj} command-line argument.
+  \end{itemize}
+  \item \textbf{\texttt{[ v3\_ca ]} (Root Authority Extension Profile):}
+  \begin{itemize}
+    \item \texttt{basicConstraints = critical, CA:true}: Declares this certificate as an authoritative root. The \texttt{critical} flag ensures that software that does not recognize basic constraints must fail immediately.
+    \item \texttt{keyUsage = critical, keyCertSign, cRLSign}: Strictly restricts the Root CA key to signing subordinate certificates and publishing Certificate Revocation Lists. The key cannot be used for direct end-entity tasks like document signing or TLS session encryption.
+  \end{itemize}
+  \item \textbf{\texttt{[ usr\_cert ]} (End-Entity Extension Profile):}
+  \begin{itemize}
+    \item \texttt{basicConstraints = CA:false}: Explicitly prohibits the user certificate from functioning as an intermediate CA, terminating the certificate trust path.
+    \item \texttt{keyUsage = critical, digitalSignature, nonRepudiation}: Restricts the user key to generating verifiable digital signatures and non-repudiation authorizations, preventing its unauthorized use in TLS server authentication or certificate signing.
+  \end{itemize}
+\end{enumerate}
+
+\newpage
+% ==============================================================================
+% 3 PRACTICAL IMPLEMENTATION & WORKFLOW
+% ==============================================================================
+\section{Practical Implementation and Command-Line Workflow}
+
+This section documents the step-by-step practical execution carried out directly in the terminal, including Root CA initialization, user key generation, CSR submission, and certificate signing.
+
+\subsection{Phase 1: Initializing the Root Certificate Authority}
+
+The root of trust was established by generating a 4096-bit RSA private key and minting a self-signed Root CA certificate valid for 10 years (3650 days).
+
+\subsubsection{Step 1.1: Root Private Key Generation and Permission Hardening}
+A 4096-bit RSA private key was generated directly into the restricted CA directory:
+
+\begin{lstlisting}[style=terminaltrace]
+$ openssl genrsa -out ca/private/ca.key 4096
+[exit code: 0]
+
+$ chmod 400 ca/private/ca.key
+[exit code: 0]
+\end{lstlisting}
+The \texttt{chmod 400} command restricts access to read-only for the owning user account, preventing unauthorized modification or inspection by other system users.
+
+\subsubsection{Step 1.2: Generating the Self-Signed Root Certificate}
+Using the Root CA private key and the \texttt{v3\_ca} extension profile defined in \texttt{openssl.cnf}, a self-signed X.509 Root CA certificate was generated with an expiration period of 3650 days (10 years):
+
+\begin{lstlisting}[style=terminaltrace]
+$ openssl req -config openssl.cnf -key ca/private/ca.key -new -x509 -days 3650 \
+  -sha256 -extensions v3_ca -subj "/CN=UTM Internal Root CA/O=UTM" \
+  -out ca/certs/ca.crt
+[exit code: 0]
+\end{lstlisting}
+
+\subsubsection{Step 1.3: Inspecting and Verifying Root CA Parameters}
+To verify compliance with the laboratory requirements (RSA 4096-bit key, 10-year validity, self-signed subject and issuer), the certificate was parsed using OpenSSL:
+
+\begin{lstlisting}[style=terminaltrace]
+$ openssl x509 -in ca/certs/ca.crt -noout -subject -issuer -dates
+subject=CN=UTM Internal Root CA, O=UTM
+issuer=CN=UTM Internal Root CA, O=UTM
+notBefore=Nov 27 19:07:44 2026 GMT
+notAfter=Nov 24 19:07:44 2036 GMT
+[exit code: 0]
+
+$ openssl x509 -in ca/certs/ca.crt -noout -text | grep -E "Public-Key|Signature Algorithm|CA:"
+        Signature Algorithm: sha256WithRSAEncryption
+                Public-Key: (4096 bit)
+                CA:TRUE
+    Signature Algorithm: sha256WithRSAEncryption
+[exit code: 0]
+\end{lstlisting}
+The output confirms:
+\begin{enumerate}
+  \item \textbf{Self-Signed Binding:} The \texttt{subject} and \texttt{issuer} fields are identical (\texttt{CN=UTM Internal Root CA, O=UTM}).
+  \item \textbf{10-Year Validity Window:} The certificate remains valid from November 27, 2026 to November 24, 2036 (exactly 3650 days).
+  \item \textbf{4096-bit RSA Key Dimension:} The public key length is confirmed as 4096 bits.
+  \item \textbf{CA Authority Role:} The X.509 basic constraint explicitly declares \texttt{CA:TRUE}.
+\end{enumerate}
+
+\subsection{Phase 2: Issuing User Credentials (Charlie and David)}
+
+Once the Root CA was established, user accounts were initialized to receive cryptographic credentials.
+
+\subsubsection{Step 2.1: Key Generation and CSR Creation for Charlie}
+A 2048-bit RSA private key was generated for Charlie, followed by the generation of a Certificate Signing Request (CSR):
+
+\begin{lstlisting}[style=terminaltrace]
+$ mkdir -p users/charlie
+[exit code: 0]
+
+$ openssl genrsa -out users/charlie/charlie.key 2048
+[exit code: 0]
+
+$ openssl req -new -key users/charlie/charlie.key \
+  -subj "/CN=charlie/O=UTM" -out users/charlie/charlie.csr
+[exit code: 0]
+\end{lstlisting}
+
+\subsubsection{Step 2.2: Certificate Signing and Verification for Charlie}
+The Root CA signed Charlie's CSR using the \texttt{usr\_cert} profile, certifying the credential for 365 days:
+
+\begin{lstlisting}[style=terminaltrace]
+$ openssl ca -config openssl.cnf -extensions usr_cert -days 365 \
+  -notext -batch -in users/charlie/charlie.csr -out users/charlie/charlie.crt
+Using configuration from openssl.cnf
+Check that the request matches the signature
+Signature ok
+The Subject's Distinguished Name is as follows
+commonName            :ASN.1 12:'charlie'
+organizationName      :ASN.1 12:'UTM'
+Certificate is to be certified until Nov 27 19:07:50 2027 GMT (365 days)
+
+Write out database with 1 new entries
+Database updated
+[exit code: 0]
+\end{lstlisting}
+
+We verified Charlie's certificate against the Root CA and examined its parameters:
+
+\begin{lstlisting}[style=terminaltrace]
+$ openssl verify -CAfile ca/certs/ca.crt users/charlie/charlie.crt
+users/charlie/charlie.crt: OK
+[exit code: 0]
+
+$ openssl x509 -in users/charlie/charlie.crt -noout -subject -dates
+subject=CN=charlie, O=UTM
+notBefore=Nov 27 19:07:50 2026 GMT
+notAfter=Nov 27 19:07:50 2027 GMT
+[exit code: 0]
+
+$ openssl x509 -in users/charlie/charlie.crt -noout -text | grep Public-Key
+                Public-Key: (2048 bit)
+[exit code: 0]
+
+$ cat ca/index.txt
+V	271127190750Z		2000	unknown	/CN=charlie/O=UTM
+[exit code: 0]
+\end{lstlisting}
+The output validates that Charlie's certificate is certified for 365 days (expiring November 27, 2027), utilizes a 2048-bit RSA key, received serial number \texttt{2000}, and is marked with the valid flag (\texttt{V}) in the CA database.
+
+\subsubsection{Step 2.3: Issuing Credentials for David}
+To demonstrate multi-entity support, the exact same workflow was applied for a second user, David:
+
+\begin{lstlisting}[style=terminaltrace]
+$ mkdir -p users/david
+[exit code: 0]
+
+$ openssl genrsa -out users/david/david.key 2048
+[exit code: 0]
+
+$ openssl req -new -key users/david/david.key \
+  -subj "/CN=david/O=UTM" -out users/david/david.csr
+[exit code: 0]
+
+$ openssl ca -config openssl.cnf -extensions usr_cert -days 365 \
+  -notext -batch -in users/david/david.csr -out users/david/david.crt
+Using configuration from openssl.cnf
+Check that the request matches the signature
+Signature ok
+The Subject's Distinguished Name is as follows
+commonName            :ASN.1 12:'david'
+organizationName      :ASN.1 12:'UTM'
+Certificate is to be certified until Nov 27 19:07:55 2027 GMT (365 days)
+
+Write out database with 1 new entries
+Database updated
+[exit code: 0]
+
+$ openssl verify -CAfile ca/certs/ca.crt users/david/david.crt
+users/david/david.crt: OK
+[exit code: 0]
+\end{lstlisting}
+David's certificate was issued with serial number \texttt{2001} and successfully verified against the Root CA.
+
+\newpage
+% ==============================================================================
+% 4 EXPERIMENTAL RESULTS & VERIFICATION
+% ==============================================================================
+\section{Experimental Results and Verification}
+
+This section presents the empirical validation of the cryptosystem across three primary test suites: asymmetric digital document signing, tamper detection under unauthorized payload modification, and certificate revocation lifecycle management via CRLs.
+
+\subsection{Test Suite 1: Digital Document Signing and Signature Verification}
+
+A financial authorization document was authored to simulate an enterprise commercial transaction:
+\begin{lstlisting}[style=terminaltrace]
+$ echo "Invoice #402: Charlie authorizes payment of 250 EUR" > invoice.txt
+[exit code: 0]
+\end{lstlisting}
+
+\subsubsection{Step 1.1: Generating the Detached Digital Signature}
+Charlie signs the document using his 2048-bit RSA private key with the SHA-256 digest algorithm:
+
+\begin{lstlisting}[style=terminaltrace]
+$ openssl dgst -sha256 -sign users/charlie/charlie.key -out invoice.sig invoice.txt
+[exit code: 0]
+\end{lstlisting}
+Under the hood, OpenSSL computes the 256-bit SHA-256 hash of \texttt{invoice.txt}, applies PKCS\#1 v1.5 padding to format the hash into a 2048-bit integer, and performs modular exponentiation with Charlie's private exponent $d$:
+\begin{equation}
+  \text{invoice.sig} = (\mathrm{EM}_{\text{PKCS1-v1\_5}}(\mathrm{SHA256}(\text{invoice.txt})))^d \bmod n.
+\end{equation}
+Because Charlie's RSA key is 2048 bits ($256$ bytes), the resulting signature file \texttt{invoice.sig} has a length of exactly 256 bytes.
+
+\subsubsection{Step 1.2: Public Key Extraction and Signature Verification}
+To demonstrate standard PKI verification where the relying party possesses only Charlie's certificate, Charlie's public key was extracted from \texttt{charlie.crt} into PEM format:
+
+\begin{lstlisting}[style=terminaltrace]
+$ openssl x509 -in users/charlie/charlie.crt -pubkey -noout > users/charlie/charlie.pub
+[exit code: 0]
+\end{lstlisting}
+
+The relying party then verifies the signature against the document using Charlie's public key:
+
+\begin{lstlisting}[style=terminaltrace]
+$ openssl dgst -sha256 -verify users/charlie/charlie.pub \
+  -signature invoice.sig invoice.txt
+Verified OK
+[exit code: 0]
+\end{lstlisting}
+The response \texttt{Verified OK} mathematically confirms that:
+\begin{enumerate}
+  \item The signature was calculated by the entity possessing the private key corresponding to \texttt{charlie.pub}.
+  \item The document \texttt{invoice.txt} has not experienced a single bit change since signing.
+  \item Charlie cannot repudiate his financial authorization of the 250 EUR payment.
+\end{enumerate}
+
+\subsection{Test Suite 2: Tamper Resistance and Fraud Detection}
+
+To evaluate the mathematical integrity guarantee provided by the SHA-256 and RSA signature combination, an active attack scenario was staged. A malicious actor attempts to modify the authorized invoice amount from \texttt{250 EUR} to \texttt{8500 EUR}:
+
+\begin{lstlisting}[style=terminaltrace]
+$ echo "Invoice #402: Charlie authorizes payment of 8500 EUR" > invoice_tampered.txt
+[exit code: 0]
+\end{lstlisting}
+
+The adversary attempts to pass Charlie's authentic signature (\texttt{invoice.sig}) as authorization for the fraudulent document:
+
+\begin{lstlisting}[style=terminaltrace]
+$ openssl dgst -sha256 -verify users/charlie/charlie.pub \
+  -signature invoice.sig invoice_tampered.txt
+80D07CCF9D7F0000:error:0308010C:digital envelope routines:inner_evp_generic_fetch:unsupported:crypto/evp/evp_fetch.c:476:Global default library context, Algorithm (dgst : 0), Properties (<null>)
+80D07CCF9D7F0000:error:02000068:rsa routines:ossl_rsa_verify:bad signature:crypto/rsa/rsa_sign.c:441:
+80D07CCF9D7F0000:error:1C880004:Provider routines:rsa_verify_directly:RSA lib:providers/implementations/signature/rsa_sig.c:1072:
+Verification failure
+[exit code: 1]
+\end{lstlisting}
+
+\subsubsection{Cryptographic Failure Analysis}
+The verification immediately failed with an explicit error:
+\begin{equation}
+  \texttt{Verification failure \quad [exit code: 1]}.
+\end{equation}
+The underlying cryptographic sequence explains this immediate failure:
+\begin{enumerate}
+  \item The verifier computes the SHA-256 hash of the modified file:
+  \begin{equation}
+    H(M_{\text{tampered}}) = \mathrm{SHA256}(\text{``Invoice \#402: Charlie authorizes payment of 8500 EUR''}).
+  \end{equation}
+  \item The verifier decrypts Charlie's signature using public exponent $e$:
+  \begin{align}
+    h_{\text{extracted}} &= (\text{invoice.sig})^e \bmod n \notag \\
+    &= \mathrm{SHA256}(\text{``Invoice \#402: Charlie authorizes payment of 250 EUR''}).
+  \end{align}
+  \item Even though the modification was merely a difference of four numeric digits (\texttt{8500} vs \texttt{250}), the avalanche effect of the SHA-256 compression function completely randomized the resulting 256-bit hash.
+  \item Because $H(\text{invoice\_tampered.txt}) \ne h_{\text{extracted}}$, the OpenSSL verification engine aborted execution with the internal error \texttt{ossl\_rsa\_verify: bad signature}, proving complete defense against unauthorized modification.
+\end{enumerate}
+
+\subsection{Test Suite 3: Certificate Revocation and CRL Enforcement}
+
+In the final experimental evaluation, we tested the complete revocation workflow. Suppose Charlie's laptop is compromised and his private key \texttt{charlie.key} is leaked. Charlie notifies the Certificate Authority, triggering an emergency certificate revocation.
+
+\subsubsection{Step 3.1: Revoking Charlie's Certificate}
+The CA administrator executes the revocation command, providing the explicit reason code \texttt{keyCompromise}:
+
+\begin{lstlisting}[style=terminaltrace]
+$ openssl ca -config openssl.cnf -revoke users/charlie/charlie.crt \
+  -crl_reason keyCompromise
+Using configuration from openssl.cnf
+Revoking Certificate 2000.
+Database updated
+[exit code: 0]
+\end{lstlisting}
+OpenSSL updates the internal database \texttt{ca/index.txt}, marking serial \texttt{2000} with the revocation status.
+
+\subsubsection{Step 3.2: Generating and Publishing the Certificate Revocation List}
+The CA publishes a newly signed X.509 v2 Certificate Revocation List (CRL):
+
+\begin{lstlisting}[style=terminaltrace]
+$ openssl ca -config openssl.cnf -gencrl -out ca/crl/ca.crl
+Using configuration from openssl.cnf
+[exit code: 0]
+\end{lstlisting}
+
+\subsubsection{Step 3.3: Inspecting the Internal Structure of the Generated CRL}
+To confirm that the CRL correctly encodes the revocation record according to RFC 5280, the binary CRL was dumped into human-readable text:
+
+\begin{lstlisting}[style=terminaltrace]
+$ openssl crl -in ca/crl/ca.crl -noout -text
+Certificate Revocation List (CRL):
+    Version 2 (0x1)
+    Signature Algorithm: sha256WithRSAEncryption
+    Issuer: CN=UTM Internal Root CA, O=UTM
+    Last Update: Nov 27 19:08:06 2026 GMT
+    Next Update: Dec 27 19:08:06 2026 GMT
+    CRL extensions:
+        X509v3 CRL Number: 
+            1
+Revoked Certificates:
+    Serial Number: 2000
+        Revocation Date: Nov 27 19:08:06 2026 GMT
+        CRL entry extensions:
+            X509v3 CRL Reason Code: 
+                Key Compromise
+    Signature Algorithm: sha256WithRSAEncryption
+    Signature Value:
+        1b:f4:d8:8b:e3:62:63:36:35:b8:08:7d:36:fc:b3:0b:ef:8f:9f:d4:15:50:75:c4:
+        0a:f0:a8:56:c0:71:d2:0b:0d:21:e0:2f:49:25:2a:07:2e:9c:8b:a8:6b:fa:de:bb:
+        ... (512-byte digital signature of the Root CA over the CRL payload)
+[exit code: 0]
+\end{lstlisting}
+Inspection confirms:
+\begin{enumerate}
+  \item \textbf{Issuer:} Signed by \texttt{CN=UTM Internal Root CA, O=UTM}.
+  \item \textbf{Revoked Serial:} Exactly identifies Serial Number \texttt{2000} (Charlie's certificate).
+  \item \textbf{Reason Code:} Explicitly classified as \texttt{Key Compromise}.
+  \item \textbf{Temporal Window:} Valid from November 27, 2026 to December 27, 2026 (matching the 30-day \texttt{default\_crl\_days} policy).
+  \item \textbf{CA Signature:} Authenticated by a 4096-bit RSA signature created with \texttt{ca.key}.
+\end{enumerate}
+
+\subsubsection{Step 3.4: Auditing the CA Database State}
+Examining the flat database file \texttt{ca/index.txt} reveals the updated state of all registered certificates:
+
+\begin{lstlisting}[style=terminaltrace]
+$ cat ca/index.txt
+R	271127190750Z	261127190806Z,keyCompromise	2000	unknown	/CN=charlie/O=UTM
+V	271127190755Z		2001	unknown	/CN=david/O=UTM
+[exit code: 0]
+\end{lstlisting}
+Charlie's record has transitioned to status \texttt{R} (Revoked) with timestamp \texttt{261127190806Z} and reason \texttt{keyCompromise}. In contrast, David's record remains status \texttt{V} (Valid).
+
+\subsubsection{Step 3.5: CRL-Enforced Verification Testing}
+Standard X.509 verification evaluates only whether a certificate chains to a trusted root and falls within its validity dates. To enforce revocation checking, the verifier must pass the \texttt{-crl\_check} and \texttt{-CRLfile} options:
+
+\begin{lstlisting}[style=terminaltrace]
+$ openssl verify -crl_check -CAfile ca/certs/ca.crt \
+  -CRLfile ca/crl/ca.crl users/charlie/charlie.crt
+CN=charlie, O=UTM
+error 23 at 0 depth lookup: certificate revoked
+error users/charlie/charlie.crt: verification failed
+[exit code: 2]
+\end{lstlisting}
+OpenSSL immediately halts verification with \textbf{Error 23 (\texttt{certificate revoked})}, refusing to trust Charlie's certificate.
+
+To demonstrate that the CRL does not inadvertently invalidate other users, David's certificate was evaluated under identical conditions:
+
+\begin{lstlisting}[style=terminaltrace]
+$ openssl verify -crl_check -CAfile ca/certs/ca.crt \
+  -CRLfile ca/crl/ca.crl users/david/david.crt
+users/david/david.crt: OK
+[exit code: 0]
+\end{lstlisting}
+David's certificate passes validation with \texttt{OK}, proving that revocation is selective, deterministic, and strictly confined to compromised serial numbers.
+
+\newpage
+% ==============================================================================
+% 5 CRYPTOGRAPHIC DISCUSSION & SECURITY EVALUATION
+% ==============================================================================
+\section{Cryptographic Discussion and Security Evaluation}
+
+\subsection{Trust Anchors and the Root of Trust Paradox}
+
+A fundamental axiom of asymmetric public-key cryptography is that every trust decision is relative: Alice trusts Charlie because Alice trusts the CA that signed Charlie's certificate. However, this delegation chain inevitably encounters a foundational question: \textit{Why should anyone trust the Root CA itself?}
+
+Because a Root CA certificate is self-signed ($E_{\text{root}} = \mathrm{Sign}_{K_{\text{root}}}(\text{Root Identity})$), its digital signature cannot be verified against any higher authority. Mathematically, any entity can generate an arbitrary 4096-bit RSA key pair, write ``UTM Internal Root CA'' into the Subject and Issuer fields, and sign it. Therefore, a Root CA represents an unconditional \textbf{Trust Anchor}. Its trustworthiness is not derived from mathematical proof, but from \textbf{out-of-band trust distribution}.
+
+In practical production environments:
+\begin{enumerate}
+  \item Public Root CAs (such as DigiCert, Let's Encrypt, or Sectigo) are audited under AICPA/WebTrust standards and embedded directly into root stores of operating systems (Windows, macOS, Linux) and browsers (Mozilla NSS, Google Chrome).
+  \item Private/Internal Root CAs (such as the one built in this laboratory) must be provisioned into client workstations via enterprise administrative channels (such as Microsoft Active Directory Group Policy, Ansible automation, or manual inclusion in \texttt{/etc/ssl/certs}).
+  \item \textbf{Air-Gapped Root Architectures:} In enterprise deployments, the Root CA private key is never stored on an active network server. Instead, it resides in a FIPS 140-2 Level 3 Hardware Security Module (HSM) stored in a physical safe, kept strictly offline. The Root CA is activated only once every several years to sign intermediate issuing CAs, which in turn sign day-to-day user certificates.
+\end{enumerate}
+
+\subsection{Comparative Analysis: RSA vs. DSA vs. ECDSA}
+
+While this laboratory work focused on RSA in accordance with the assignment specifications, it is instructive to compare RSA with the other major digital signature algorithms: the Digital Signature Algorithm (DSA) and the Elliptic Curve Digital Signature Algorithm (ECDSA).
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{3.8cm}p{3.8cm}p{3.8cm}p{4.2cm}@{}}
+\toprule
+\textbf{Cryptographic Property} & \textbf{RSA (PKCS\#1 / PSS)} & \textbf{DSA (FIPS 186)} & \textbf{ECDSA / Ed25519} \\
+\midrule
+\textbf{Mathematical Basis} & Integer Factorization Problem (IFP) in $\mathbb{Z}_n$ & Discrete Logarithm Problem (DLP) in $\mathbb{Z}_p^*$ & Elliptic Curve Discrete Logarithm Problem (ECDLP) \\
+\textbf{NIST Security Level (128-bit)} & 3072 bits & 3072 bits ($L=3072, N=256$) & 256 bits (e.g., NIST P-256 or Curve25519) \\
+\textbf{Equivalent 4096-bit RSA} & 4096 bits ($\approx 140$ bits security) & 4096 bits & 384 bits (NIST P-384) \\
+\textbf{Signature Size} & Large (256 bytes for 2048-bit; 512 bytes for 4096-bit) & Medium (64 bytes for $N=256$) & Compact (64 bytes for P-256 and Ed25519) \\
+\textbf{Signing Computational Speed} & Moderate / Slow (modular exponentiation with large $d$) & Fast & Extremely Fast \\
+\textbf{Verification Speed} & Extremely Fast (small public exponent $e=65537$) & Moderate / Slow & Fast \\
+\textbf{RNG Vulnerability} & Deterministic padding available (PSS); less fragile to bad RNG & Catastrophic: nonce reuse leaks private key $x$ instantly & Catastrophic: nonce reuse leaks private key $d$ (solved in Ed25519) \\
+\bottomrule
+\end{tabular}
+\caption{Comparison of asymmetric signature architectures across mathematical foundations and performance metrics.}
+\label{tab:rsa_dsa_ecdsa}
+\end{table}
+
+Key observations from this analysis:
+\begin{itemize}
+  \item \textbf{RSA Asymmetry in Verification Speed:} RSA features an extraordinary performance characteristic: because public exponent $e = 65537$ has only two set bits, signature verification ($s^e \bmod n$) requires only 17 squaring operations and 1 modular multiplication. Verification is significantly faster than in DSA or ECDSA. This makes RSA exceptionally well-suited for Root CAs and public software distribution, where a signature is computed once but verified millions of times by end-user devices.
+  \item \textbf{Bandwidth and Storage Overhead:} The primary disadvantage of RSA is signature and key size. Charlie's 2048-bit signature consumes 256 bytes, whereas an equivalent Ed25519 signature requires only 64 bytes while utilizing a 32-byte public key. In high-frequency micro-transaction networks or constrained IoT devices, ECDSA and Ed25519 are preferred.
+  \item \textbf{DSA Deprecation:} Standard finite-field DSA has been largely deprecated by NIST in FIPS 186-5 due to its rigid parameter constraints, vulnerability to weak random number generators, and inferior performance compared to modern elliptic curves.
+\end{itemize}
+
+\subsection{Revocation Realities: The Latency Gap and OCSP Evolution}
+
+While Certificate Revocation Lists (CRLs) provide a clean, standardized mechanism for certificate invalidation, their real-world operation exposes severe operational limitations:
+\begin{enumerate}
+  \item \textbf{The Revocation Latency Gap:} A CRL is published on a fixed schedule (e.g., our configuration sets \texttt{default\_crl\_days = 30}). If Charlie's key is compromised on Day 1, relying parties caching the previous CRL will continue accepting forged signatures until the next CRL is generated and downloaded.
+  \item \textbf{Bandwidth Scaling:} In large commercial CAs with millions of issued certificates, CRL files can grow to tens of megabytes, creating substantial network overhead for mobile devices.
+  \item \textbf{The Soft-Fail Dilemma:} If a client's network connection blocks access to the CRL distribution point, browsers historically defaulted to ``soft-fail'' (treating the certificate as valid rather than breaking the user's connection), effectively neutralizing the protection.
+\end{enumerate}
+
+To overcome these challenges, the modern Web PKI transitioned toward:
+\begin{itemize}
+  \item \textbf{Online Certificate Status Protocol (OCSP):} Codified in RFC 6960, OCSP allows a client to query a lightweight responder in real time: \textit{„Is Serial 2000 currently valid?''} The responder returns an immediate signed response (\texttt{good}, \texttt{revoked}, or \texttt{unknown}).
+  \item \textbf{OCSP Stapling (RFC 6066):} To solve client privacy concerns (preventing the OCSP responder from tracking every website a user visits) and eliminate client-side latency, the web server periodically queries the OCSP responder itself, caches the signed status response, and ``staples'' it directly to the TLS handshake.
+  \item \textbf{Short-Lived Certificates:} Pioneered by Let's Encrypt (90-day certificates) and automated ephemeral provisioning (valid for 7 to 14 days), reducing the attack surface of key compromise so drastically that formal revocation checking can often be bypassed.
+\end{itemize}
+
+\subsection{Key Separation and the Vital Role of X.509 Extensions}
+
+In Section~\ref{lst:openssl_cnf}, we configured strict X.509 extensions:
+\begin{itemize}
+  \item Root CA: \texttt{basicConstraints = critical, CA:true}, \texttt{keyUsage = critical, keyCertSign, cRLSign}.
+  \item End User: \texttt{basicConstraints = CA:false}, \texttt{keyUsage = critical, digitalSignature, nonRepudiation}.
+\end{itemize}
+
+The cryptographic necessity of these constraints cannot be overstated:
+\begin{enumerate}
+  \item \textbf{Preventing Unauthorized Subordinate CAs:} If Charlie's certificate lacked \texttt{basicConstraints = CA:false}, a malicious user possessing Charlie's key could issue fraudulent certificates for \texttt{google.com} or \texttt{utm.md}. Relying parties chaining to the Root CA would accept these forged certificates as authentic. Enforcing \texttt{CA:false} ensures that path validation engines immediately reject any certificate signed by Charlie.
+  \item \textbf{Separation of Signing and Decryption Keys:} The principle of least privilege mandates that signing keys must never be used for encryption. If an organization archives decryption keys for data recovery purposes (key escrow), archiving a digital signature key would destroy non-repudiation, since the security administrator would possess the mathematical capability to forge employee signatures.
+\end{enumerate}
+
+\newpage
+% ==============================================================================
+% 6 CONCLUSIONS
+% ==============================================================================
+\section{Conclusions}
+
+In this laboratory work, I designed, deployed, evaluated, and documented an internal Public Key Infrastructure (PKI) and digital signature framework based on the industrial-grade \texttt{OpenSSL} suite, fulfilling all theoretical requirements and practical milestones specified in the laboratory guidelines.
+
+The principal technical accomplishments and insights gained from this laboratory include:
+\begin{enumerate}
+  \item \textbf{Standards-Compliant PKI Architecture:} Constructed a fully functioning Certificate Authority hierarchy. Engineered an operational configuration file (\texttt{openssl.cnf}) defining explicit profiles for root authorities (\texttt{v3\_ca}) and end entities (\texttt{usr\_cert}), enforcing cryptographic separation of duties.
+  \item \textbf{Generation of Root Authority Credentials:} Successfully generated a 4096-bit RSA private key with hardened file permissions (\texttt{chmod 400}) and minted a self-signed X.509 Root CA certificate valid for 10 years (3650 days) using SHA-256, establishing an internal trust anchor.
+  \item \textbf{Multi-Entity Certificate Lifecycle Management:} Generated 2048-bit RSA key pairs and processed Certificate Signing Requests (CSR) for multiple distinct entities (Charlie and David). Issued X.509 user certificates valid for 365 days with serial tracking (\texttt{2000}, \texttt{2001}) and verified cryptographic chains back to the Root CA.
+  \item \textbf{Digital Signature and Authenticity Verification:} Implemented asymmetric document signing using the Hash-then-Sign paradigm with SHA-256 on an enterprise financial transaction record (\texttt{invoice.txt}). Successfully verified the signature using Charlie's public key extracted directly from his certificate.
+  \item \textbf{Empirical Demonstration of Tamper Resistance:} Staged an active data modification attack by altering the transaction amount from 250 EUR to 8500 EUR (\texttt{invoice\_tampered.txt}). Demonstrated that the RSA signature verification fails completely upon detecting a single modified character, proving the mathematical integrity guarantee provided by cryptographic hashing.
+  \item \textbf{Certificate Revocation and CRL Enforcement:} Successfully executed a real-world revocation workflow in response to private key compromise. Revoked Charlie's certificate with reason code \texttt{keyCompromise}, published an updated X.509 v2 CRL, and proved that CRL-checked verification (\texttt{-crl\_check}) terminates with Error 23 on Charlie's certificate while continuing to validate David's authentic credential.
+  \item \textbf{Theoretical and Practical Mastery:} Deepened my understanding of the mathematical foundations of RSA (Euler's theorem, modular arithmetic, prime factor distribution), the architecture of X.509 certificates, the limits of trust delegation, and the comparative trade-offs between RSA, DSA, and modern elliptic curve cryptography.
+\end{enumerate}
+
+Through this work, the foundational role of Public Key Infrastructure in securing modern computer systems was thoroughly demonstrated, illustrating how mathematical asymmetric primitives, strict certificate policies, and disciplined revocation management combine to provide confidentiality, integrity, authenticity, and non-repudiation across distributed digital networks.
+
+\end{document}
